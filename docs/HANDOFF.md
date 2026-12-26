@@ -71,3 +71,11 @@
 ## 已知限制與下一步
 
 - Beta 階段：其餘 16 語系之和弦類型全名（目前僅英／繁簡中顯示完整和弦類型副標，符號皆通用）；轉正式版前須完成 5 角色黑盒假人驗貨（Persona QA）並補強多機實測音色回饋。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T13:49:44.608Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/chord-guitar（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/chord-guitar/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs chord-guitar --sync --queue` 投遞至 `webApps` 待合批收錄。
