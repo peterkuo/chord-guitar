@@ -1,0 +1,4122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f3ec">
+  <meta name="description" content="Guitar Chords — multi-position CAGED chord dictionary with realistic strum audio and left-handed mode. 100% offline, zero ads.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Guitar Chords">
+  <meta property="og:description" content="All-key guitar chord dictionary with CAGED voicings, Web Audio strum audition, and left-handed mirror mode. Free and offline.">
+  <title>Guitar Chords</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f6f3ec;
+  --surface: #fffdf8;
+  --surface-alt: #ece7dc;
+  --ink: #26231f;
+  --ink-soft: #5f584e;
+  --accent: #2e5344;
+  --accent-hover: #254437;
+  --accent-warm: #9c4a2d;
+  --line: #dcd5c7;
+  --line-strong: #c8beac;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(18px, 3svh, 36px) }
+}
+@media (max-width: 760px) {
+  :root { --top-gap: 14px }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 12px }
+}
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.shell {
+  width: min(100%, 64rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.app-title {
+  margin: 0;
+  font-size: clamp(1.12rem, 2.2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.meta-text {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: text;
+}
+.author-tag { opacity: 0.85 }
+.beta-dot { opacity: 0.9 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+button, select, #offline {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: var(--surface-alt);
+  border-radius: 11px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, transform 0.08s ease;
+}
+
+button:active, #offline:active { transform: scale(0.97) }
+button:disabled { opacity: 0.45; cursor: not-allowed; transform: none }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.stage-card, .panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+}
+
+.chord-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.chord-titles {
+  min-width: 0;
+}
+
+.chord-symbol-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.chord-symbol {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.chord-quality {
+  font-size: 0.96rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.chord-meta {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.chord-notes {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chord-head-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-action {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.icon-action[aria-pressed="true"] {
+  background: #f5ebe6;
+  border-color: var(--accent-warm);
+  color: var(--accent-warm);
+}
+.icon-action[aria-pressed="true"] svg { fill: currentColor }
+
+.position-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-btn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.pos-pills {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-block: 2px;
+}
+
+.pos-pill {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 6px 11px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pos-pill[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+.diagram-wrap {
+  margin: 10px auto 4px;
+  width: 100%;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.chord-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.chord-svg .string-hit {
+  cursor: pointer;
+}
+.chord-svg .string-line {
+  transition: stroke 0.14s ease, stroke-width 0.14s ease;
+}
+.chord-svg .string-line.active {
+  stroke: var(--accent-warm) !important;
+  stroke-width: 3.4px !important;
+}
+.chord-svg .dot-group {
+  cursor: pointer;
+}
+.chord-svg .dot-circle.active {
+  filter: brightness(1.18);
+}
+
+.plucked-readout {
+  min-height: 1.4em;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-warm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.dot-mode-row {
+  margin: 6px auto 12px;
+  display: inline-flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 280px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.seg-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 6px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--ink-soft);
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px #00000014;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1.3fr 0.85fr 0.95fr 1fr;
+  gap: 7px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 48px;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+.btn-primary:hover { background: var(--accent-hover) }
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.86rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 8px 6px;
+  white-space: nowrap;
+}
+
+.btn-toggle[aria-pressed="true"] {
+  background: #f5ebe6;
+  color: var(--accent-warm);
+  border: 1px solid var(--accent-warm);
+}
+
+.picker-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+
+.pos-summary {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.root-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.root-btn {
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 2px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.root-btn[aria-pressed="true"] {
+  background: var(--accent-warm);
+  border-color: var(--accent-warm);
+  color: #fff;
+}
+
+.quality-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 6px;
+}
+
+.quality-btn {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.quality-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.saved-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.saved-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  gap: 6px;
+}
+
+.saved-chip small {
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.muted-note {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+.neck-panel {
+  padding: 14px 16px;
+}
+
+.neck-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.neck-svg {
+  width: 100%;
+  min-width: 600px;
+  height: auto;
+  display: block;
+}
+
+.neck-box {
+  cursor: pointer;
+}
+.neck-box:hover rect {
+  stroke-opacity: 1;
+}
+
+/* Dialog */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 18px 48px #0000002e;
+}
+dialog::backdrop { background: #26231f59 }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+h2 { margin: 0 }
+h3 { margin: 14px 0 6px; font-size: 0.96rem }
+p { margin: 4px 0 10px; font-size: 0.92rem; line-height: 1.55 }
+
+.pref-block, .guide-block {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 12px;
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block: 8px;
+}
+.pref-row label { font-size: 0.92rem; font-weight: 600 }
+
+select {
+  min-width: max(7.4rem, 112px);
+  max-width: 62%;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  white-space: nowrap;
+}
+
+.range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 180px;
+}
+.range-wrap input[type="range"] {
+  flex: 1;
+  min-height: 44px;
+  accent-color: var(--accent);
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.86rem;
+  min-width: 3ch;
+  text-align: end;
+}
+
+.backup-block { margin-top: 10px }
+.backup-label { font-size: 0.9rem; font-weight: 600; margin-bottom: 6px }
+.backup-actions { display: flex; flex-wrap: wrap; gap: 8px }
+.backup-actions button { min-height: 44px; padding: 8px 14px }
+
+#update[hidden] { display: none }
+#update {
+  margin-top: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6 }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+#offline {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  text-decoration: none;
+  background: var(--surface-alt);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#versions {
+  margin-block: 14px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem }
+.current-version { font-weight: 600; font-size: 0.92rem }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--ink-soft) }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem }
+#allVersions { width: 100%; margin-top: 6px }
+#versions [hidden] { display: none }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 0.88rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.82rem }
+
+/* Top-layer toast (R098) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 24px #00000038;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+#toast:popover-open, #toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+#toast:not(:popover-open):not(.show) { display: none }
+.toast-undo {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff26;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+/* Mobile portrait 390x844 — keep core diagram, CAGED pills, Strum, Left-Handed & Root grid reachable immediately */
+@media (max-width: 820px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .stage-card, .panel {
+    padding: 13px;
+  }
+  .diagram-wrap {
+    max-width: 242px;
+    margin: 6px auto 2px;
+  }
+  .action-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .action-row .btn-primary,
+  .action-row .btn-secondary {
+    min-height: 46px;
+    font-size: 0.9rem;
+  }
+  .dot-mode-row {
+    max-width: 100%;
+    margin: 4px auto 10px;
+  }
+  .quality-grid {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  }
+  .root-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <h1 class="app-title" data-text="appTitle">Guitar Chords</h1>
+        <span class="meta-text" dir="ltr"><small id="version">v001</small><small class="beta-dot"> · Beta</small><small class="author-tag"> by TaiOne</small></span>
+      </div>
+      <div class="top-actions">
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="stage-card" aria-label="Chord diagram">
+        <div class="chord-head">
+          <div class="chord-titles">
+            <div class="chord-symbol-row">
+              <strong id="chordSymbol" class="chord-symbol" dir="ltr">C</strong>
+              <span id="chordQuality" class="chord-quality">Major</span>
+            </div>
+            <div class="chord-meta" dir="ltr">
+              <span id="chordNotes" class="chord-notes">C · E · G</span>
+              <span id="chordFormula" class="chord-formula">1 · 3 · 5</span>
+            </div>
+          </div>
+          <div class="chord-head-actions">
+            <button id="saveChord" class="icon-action" type="button" aria-label="Save" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9 6.7 19.6l1-5.8-4.2-4.1 5.9-.9L12 3.5z"/></svg>
+            </button>
+            <button id="shareChord" class="icon-action" type="button" aria-label="Share">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="position-bar">
+          <button id="prevPos" class="nav-btn" type="button" aria-label="Previous voicing">‹</button>
+          <div id="posPills" class="pos-pills" role="group" aria-label="CAGED positions"></div>
+          <button id="nextPos" class="nav-btn" type="button" aria-label="Next voicing">›</button>
+        </div>
+
+        <div class="diagram-wrap">
+          <svg id="chordSvg" class="chord-svg" viewBox="0 0 260 278" role="img" aria-label="Guitar chord diagram"></svg>
+          <div id="pluckedReadout" class="plucked-readout" dir="ltr" aria-live="polite"></div>
+        </div>
+
+        <div class="dot-mode-row" role="group" aria-label="Dot labels">
+          <button id="modeFingers" class="seg-btn" type="button" data-dot-mode="fingers" data-text="labelFingers" aria-pressed="true">Fingers</button>
+          <button id="modeIntervals" class="seg-btn" type="button" data-dot-mode="intervals" data-text="labelIntervals" aria-pressed="false">Intervals</button>
+          <button id="modeNotes" class="seg-btn" type="button" data-dot-mode="notes" data-text="labelNotes" aria-pressed="false">Notes</button>
+        </div>
+
+        <div class="action-row">
+          <button id="strumDown" class="btn-primary" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M7 14l5 5 5-5"/></svg>
+            <span data-text="strumDown">Strum</span>
+          </button>
+          <button id="strumUp" class="btn-secondary" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M7 10l5-5 5 5"/></svg>
+            <span data-text="strumUp">Up</span>
+          </button>
+          <button id="arpeggio" class="btn-secondary" type="button">
+            <span data-text="arpeggio">Arpeggio</span>
+          </button>
+          <button id="leftToggle" class="btn-secondary btn-toggle" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></svg>
+            <span id="leftLabel" data-text="leftHanded">Left-handed</span>
+          </button>
+        </div>
+      </section>
+
+      <aside class="picker-col">
+        <section class="panel" aria-labelledby="rootHeading">
+          <div class="panel-head">
+            <h2 id="rootHeading" class="panel-title" data-text="rootLabel">Root</h2>
+          </div>
+          <div id="rootGrid" class="root-grid" role="group" aria-label="Root note"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="qualityHeading">
+          <div class="panel-head">
+            <h2 id="qualityHeading" class="panel-title" data-text="qualityLabel">Chord type</h2>
+          </div>
+          <div id="qualityGrid" class="quality-grid" role="group" aria-label="Chord type"></div>
+        </section>
+
+        <section class="panel saved-panel" aria-labelledby="savedHeading">
+          <div class="panel-head">
+            <h2 id="savedHeading" class="panel-title" data-text="savedChords">Saved chords</h2>
+          </div>
+          <div id="savedList" class="saved-list"></div>
+          <p id="savedEmpty" class="muted-note" data-text="noSaved">Tap the star on any chord to pin it here.</p>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel neck-panel" aria-labelledby="cagedHeading">
+      <div class="panel-head">
+        <h2 id="cagedHeading" class="panel-title" data-text="cagedMap">CAGED neck map</h2>
+        <span id="posSummary" class="pos-summary" dir="ltr"></span>
+      </div>
+      <div class="neck-scroll">
+        <svg id="neckSvg" class="neck-svg" viewBox="0 0 760 112" role="img" aria-label="CAGED fretboard map"></svg>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="pref-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <div class="pref-block">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="pref-row">
+        <label for="accidental" data-text="accidentalLabel">Accidentals</label>
+        <select id="accidental">
+          <option value="auto" data-text="accAuto">Auto</option>
+          <option value="sharp" data-text="accSharp">Sharps (♯)</option>
+          <option value="flat" data-text="accFlat">Flats (♭)</option>
+        </select>
+      </div>
+      <div class="pref-row">
+        <label for="volume" data-text="volumeLabel">Strum volume</label>
+        <div class="range-wrap">
+          <input id="volume" type="range" min="0" max="100" step="5" value="80">
+          <span id="volumeValue" class="tabular" dir="ltr">80%</span>
+        </div>
+      </div>
+      <div class="backup-block">
+        <div class="backup-label" data-text="backupTitle">Backup saved chords</div>
+        <div class="backup-actions">
+          <button id="exportBackup" class="btn-secondary" type="button" data-text="exportBackup">Export JSON</button>
+          <button id="importBackup" class="btn-secondary" type="button" data-text="importBackup">Import JSON</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <h3 data-text="guideTitle">How to use</h3>
+      <p data-text="guideDiagram"></p>
+      <p data-text="guideCaged"></p>
+      <p data-text="guideKeys"></p>
+      <p data-text="guideAudio"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=chord-guitar&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" class="toast-undo" type="button" data-text="undo" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Guitar Chords",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "strumDown": "Strum",
+    "strumUp": "Up",
+    "arpeggio": "Arpeggio",
+    "leftHanded": "Left-handed",
+    "rightHanded": "Right-handed",
+    "leftHandedActive": "Left-handed",
+    "save": "Save",
+    "saved": "Saved",
+    "savedChords": "Saved chords",
+    "noSaved": "Tap the star on any chord to pin it here.",
+    "share": "Share",
+    "copiedShare": "Chord link and summary copied.",
+    "removedSaved": "Removed from saved chords.",
+    "undo": "Undo",
+    "savedNotice": "Saved to your favorites.",
+    "labelFingers": "Fingers",
+    "labelIntervals": "Intervals",
+    "labelNotes": "Notes",
+    "cagedMap": "CAGED neck map",
+    "openPos": "Open",
+    "formSuffix": "form",
+    "fretAbbr": "fr",
+    "prevPos": "Previous voicing",
+    "nextPos": "Next voicing",
+    "rootLabel": "Root",
+    "qualityLabel": "Chord type",
+    "tonesLabel": "Notes",
+    "prefsTitle": "Preferences",
+    "accidentalLabel": "Accidentals",
+    "accAuto": "Auto",
+    "accSharp": "Sharps (♯)",
+    "accFlat": "Flats (♭)",
+    "volumeLabel": "Strum volume",
+    "backupTitle": "Backup saved chords",
+    "exportBackup": "Export JSON",
+    "importBackup": "Import JSON",
+    "backupExported": "Backup downloaded.",
+    "backupImported": "Backup restored.",
+    "backupInvalid": "Invalid backup file.",
+    "guideDiagram": "Read the diagram: × marks a muted string, ○ marks an open string, warm terracotta dots mark the root note (R), and rounded bars show a barre across strings. Tap any string on the diagram to pluck its note.",
+    "guideCaged": "CAGED positions: Switch shapes above the diagram or click a box on the 0–15 fret neck map to see how open chords connect up the fretboard.",
+    "guideKeys": "Left-handed & shortcuts: Mirror the diagram anytime with Left-handed. Desktop keys: Space to strum, U for upstrum, A for arpeggio, L to mirror, 1–6 to pluck strings, ←/→ to change position, ? for help, Ctrl+S / ⌘S to save offline.",
+    "guideAudio": "Sound notice: Audio uses built-in Web Audio guitar synthesis (zero downloads). On iPhone/iPad, turn off the silent switch and tap Strum once to unlock sound.",
+    "guideTitle": "How to use",
+    "errorRecover": "Something went wrong. Tap reload to recover.",
+    "reloadBtn": "Reload"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "吉他和弦大辭典",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "strumDown": "掃弦",
+    "strumUp": "上掃",
+    "arpeggio": "分解",
+    "leftHanded": "左撇子",
+    "rightHanded": "右手",
+    "leftHandedActive": "左撇子",
+    "save": "收藏",
+    "saved": "已收藏",
+    "savedChords": "收藏和弦",
+    "noSaved": "點和弦右上角星號即可釘選常用指法。",
+    "share": "分享",
+    "copiedShare": "已複製和弦摘要與直達連結。",
+    "removedSaved": "已移除收藏。",
+    "undo": "復原",
+    "savedNotice": "已加入收藏。",
+    "labelFingers": "指法",
+    "labelIntervals": "音程",
+    "labelNotes": "音名",
+    "cagedMap": "CAGED 全指板位置",
+    "openPos": "開放",
+    "formSuffix": "型",
+    "fretAbbr": "品",
+    "prevPos": "上一個把位",
+    "nextPos": "下一個把位",
+    "rootLabel": "根音",
+    "qualityLabel": "和弦類型",
+    "tonesLabel": "組成音",
+    "prefsTitle": "偏好設定",
+    "accidentalLabel": "升降記號",
+    "accAuto": "自動",
+    "accSharp": "升記號 (♯)",
+    "accFlat": "降記號 (♭)",
+    "volumeLabel": "試聽音量",
+    "backupTitle": "備份收藏和弦",
+    "exportBackup": "匯出 JSON",
+    "importBackup": "匯入 JSON",
+    "backupExported": "已下載 JSON 備份檔。",
+    "backupImported": "已還原收藏與設定。",
+    "backupInvalid": "備份檔格式不正確。",
+    "guideDiagram": "看懂指法圖：× 代表悶音不彈、○ 代表空弦、暖磚紅色圓點是根音（R），圓弧橫條代表封閉壓弦（Barre）。直接點擊任一條弦就能單音試聽。",
+    "guideCaged": "CAGED 系統：在指法圖上方切換把位，或點擊下方 0–15 品指板總覽上的方框，就能看懂同一個和弦如何沿著指板一路延伸。",
+    "guideKeys": "左撇子與快捷鍵：隨時點「左撇子」鏡像翻轉整張指法圖與指板總覽。電腦快捷鍵：空白鍵向下掃弦、U 上掃、A 分解撥弦、L 切換左撇子、1–6 撥單弦、←／→ 切換把位、? 開說明、Ctrl+S／⌘S 下載離線單檔。",
+    "guideAudio": "聲音提醒：試聽採用內建 Web Audio 物理撥弦合成（零音檔下載）。使用 iPhone／iPad 時請確認未開靜音側鍵，並先輕觸「掃弦」啟用音訊。",
+    "guideTitle": "使用方式",
+    "errorRecover": "發生未預期錯誤，請點重新載入恢復。",
+    "reloadBtn": "重新載入"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "吉他和弦大词典",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "otherApps": "查看 TaiOne 的其他应用 ↗",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "strumDown": "扫弦",
+    "strumUp": "上扫",
+    "arpeggio": "分解",
+    "leftHanded": "左撇子",
+    "rightHanded": "右手",
+    "leftHandedActive": "左撇子",
+    "save": "收藏",
+    "saved": "已收藏",
+    "savedChords": "收藏和弦",
+    "noSaved": "点击和弦星号即可收藏到这里。",
+    "share": "分享",
+    "copiedShare": "已复制和弦摘要与链接。",
+    "removedSaved": "已移除收藏。",
+    "undo": "撤销",
+    "savedNotice": "已加入收藏。",
+    "labelFingers": "指法",
+    "labelIntervals": "音程",
+    "labelNotes": "音名",
+    "cagedMap": "CAGED 全指板位置",
+    "openPos": "开放",
+    "formSuffix": "型",
+    "fretAbbr": "品",
+    "prevPos": "上一个把位",
+    "nextPos": "下一个把位",
+    "rootLabel": "根音",
+    "qualityLabel": "和弦类型",
+    "tonesLabel": "组成音",
+    "prefsTitle": "偏好设置",
+    "accidentalLabel": "升降记号",
+    "accAuto": "自动",
+    "accSharp": "升号 (♯)",
+    "accFlat": "降号 (♭)",
+    "volumeLabel": "试听音量",
+    "backupTitle": "备份收藏和弦",
+    "exportBackup": "导出 JSON",
+    "importBackup": "导入 JSON",
+    "backupExported": "已下载备份文件。",
+    "backupImported": "已恢复收藏。",
+    "backupInvalid": "备份文件无效。",
+    "guideDiagram": "看懂指法图：× 表示闷音，○ 表示空弦，暖棕色圆点为根音（R），横条表示横按（Barre）。点击任意琴弦可单音试听。",
+    "guideCaged": "CAGED 系统：在上方切换把位，或点击 0–15 品指板总览方框查看连接方式。",
+    "guideKeys": "左手模式与快捷键：随时切换左撇子镜像。空格扫弦，U 上扫，A 分解，L 左手，1–6 单弦，←/→ 切换把位。",
+    "guideAudio": "声音提示：内置 Web Audio 拨弦合成。iPhone/iPad 请关闭静音键并轻点扫弦。",
+    "guideTitle": "使用方式",
+    "errorRecover": "发生错误，请点击重新加载。",
+    "reloadBtn": "重新加载"
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "ギターコード辞典",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "otherApps": "TaiOne の他のアプリを見る ↗",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "strumDown": "試聴",
+    "strumUp": "アップ",
+    "arpeggio": "アルペジオ",
+    "leftHanded": "左利き",
+    "rightHanded": "右利き",
+    "leftHandedActive": "左利き",
+    "save": "保存",
+    "saved": "保存済み",
+    "savedChords": "保存コード",
+    "noSaved": "星をタップしてよく使うコードを追加できます。",
+    "share": "共有",
+    "copiedShare": "コード情報をコピーしました。",
+    "removedSaved": "保存を解除しました。",
+    "undo": "元に戻す",
+    "savedNotice": "保存しました。",
+    "labelFingers": "運指",
+    "labelIntervals": "度数",
+    "labelNotes": "音名",
+    "cagedMap": "CAGED ネック全体",
+    "openPos": "開放",
+    "formSuffix": "型",
+    "fretAbbr": "F",
+    "prevPos": "前のポジション",
+    "nextPos": "次のポジション",
+    "rootLabel": "ルート",
+    "qualityLabel": "コード種類",
+    "tonesLabel": "構成音",
+    "prefsTitle": "設定",
+    "accidentalLabel": "変化記号",
+    "accAuto": "自動",
+    "accSharp": "シャープ (♯)",
+    "accFlat": "フラット (♭)",
+    "volumeLabel": "音量",
+    "backupTitle": "バックアップ",
+    "exportBackup": "JSON 書出",
+    "importBackup": "JSON 読込",
+    "backupExported": "バックアップを保存しました。",
+    "backupImported": "復元しました。",
+    "backupInvalid": "無効なファイルです。",
+    "guideDiagram": "× はミュート、○ は開放弦、茶色の丸はルート音 (R)、バーはセーハを表します。弦をタップすると単音を鳴らせます。",
+    "guideCaged": "上のボタンまたは下の 0–15 フレット図で CAGED ポジションを切り替えられます。",
+    "guideKeys": "「左利き」で図を反転できます。ショートカット：Space、U、A、L、1–6、←/→。",
+    "guideAudio": "内蔵 Web Audio 合成音を使用。iPhone/iPad は消音モードを解除してタップしてください。",
+    "guideTitle": "使い方",
+    "errorRecover": "エラーが発生しました。再読み込みしてください。",
+    "reloadBtn": "再読み込み"
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "기타 코드 사전",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "otherApps": "TaiOne의 다른 앱 보기 ↗",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "strumDown": "스트럼",
+    "strumUp": "업",
+    "arpeggio": "아르페지오",
+    "leftHanded": "왼손잡이",
+    "rightHanded": "오른손잡이",
+    "leftHandedActive": "왼손잡이",
+    "save": "저장",
+    "saved": "저장됨",
+    "savedChords": "저장한 코드",
+    "noSaved": "별표를 눌러 자주 쓰는 코드를 고정하세요.",
+    "share": "공유",
+    "copiedShare": "코드 정보를 복사했습니다.",
+    "removedSaved": "저장 목록에서 삭제했습니다.",
+    "undo": "실행 취소",
+    "savedNotice": "저장되었습니다.",
+    "labelFingers": "운지",
+    "labelIntervals": "음정",
+    "labelNotes": "음이름",
+    "cagedMap": "CAGED 지판 맵",
+    "openPos": "개방",
+    "formSuffix": "폼",
+    "fretAbbr": "프렛",
+    "prevPos": "이전 포지션",
+    "nextPos": "다음 포지션",
+    "rootLabel": "근음",
+    "qualityLabel": "코드 유형",
+    "tonesLabel": "구성음",
+    "prefsTitle": "설정",
+    "accidentalLabel": "임시표",
+    "accAuto": "자동",
+    "accSharp": "올림표 (♯)",
+    "accFlat": "내림표 (♭)",
+    "volumeLabel": "볼륨",
+    "backupTitle": "백업",
+    "exportBackup": "JSON 내보내기",
+    "importBackup": "JSON 가져오기",
+    "backupExported": "백업을 다운로드했습니다.",
+    "backupImported": "복원되었습니다.",
+    "backupInvalid": "잘못된 파일입니다.",
+    "guideDiagram": "×는 뮤트, ○는 개방현, 갈색 점은 근음(R), 바는 바레입니다. 각 줄을 탭하면 단음을 들을 수 있습니다.",
+    "guideCaged": "위 버튼이나 아래 0–15프렛 지판에서 CAGED 포지션을 전환하세요.",
+    "guideKeys": "왼손잡이 반전과 단축키(Space, U, A, L, 1–6, ←/→)를 지원합니다.",
+    "guideAudio": "내장 Web Audio 합성을 사용합니다. iOS에서는 무음 모드를 해제하세요.",
+    "guideTitle": "사용법",
+    "errorRecover": "오류가 발생했습니다. 새로고침해 주세요.",
+    "reloadBtn": "새로고침"
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Acordes de Guitarra",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "otherApps": "Ver más apps de TaiOne ↗",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "strumDown": "Rasguear",
+    "strumUp": "Arriba",
+    "arpeggio": "Arpegio",
+    "leftHanded": "Zurdo",
+    "rightHanded": "Diestro",
+    "leftHandedActive": "Zurdo",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "savedChords": "Guardados",
+    "noSaved": "Toca la estrella para fijar acordes aquí.",
+    "share": "Compartir",
+    "copiedShare": "Enlace y resumen copiados.",
+    "removedSaved": "Eliminado de guardados.",
+    "undo": "Deshacer",
+    "savedNotice": "Guardado en favoritos.",
+    "labelFingers": "Dedos",
+    "labelIntervals": "Intervalos",
+    "labelNotes": "Notas",
+    "cagedMap": "Mapa CAGED",
+    "openPos": "Abierto",
+    "formSuffix": "forma",
+    "fretAbbr": "tr",
+    "prevPos": "Posición anterior",
+    "nextPos": "Siguiente posición",
+    "rootLabel": "Raíz",
+    "qualityLabel": "Tipo de acorde",
+    "tonesLabel": "Notas",
+    "prefsTitle": "Preferencias",
+    "accidentalLabel": "Alteraciones",
+    "accAuto": "Auto",
+    "accSharp": "Sostenidos (♯)",
+    "accFlat": "Bemoles (♭)",
+    "volumeLabel": "Volumen",
+    "backupTitle": "Copia de seguridad",
+    "exportBackup": "Exportar JSON",
+    "importBackup": "Importar JSON",
+    "backupExported": "Copia descargada.",
+    "backupImported": "Copia restaurada.",
+    "backupInvalid": "Archivo no válido.",
+    "guideDiagram": "× muteada, ○ al aire, punto terracota es la raíz (R), barra es cejilla. Toca cualquier cuerda para oírla.",
+    "guideCaged": "Cambia posiciones arriba o toca el mapa de trastes 0–15.",
+    "guideKeys": "Modo zurdo y atajos: Espacio, U, A, L, 1–6, ←/→.",
+    "guideAudio": "Síntesis Web Audio integrada. En iOS desactiva el silencio.",
+    "guideTitle": "Cómo usar",
+    "errorRecover": "Ocurrió un error. Pulsa recargar.",
+    "reloadBtn": "Recargar"
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Acordes de Violão",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "otherApps": "Mais apps de TaiOne ↗",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "strumDown": "Tocar",
+    "strumUp": "Subir",
+    "arpeggio": "Arpejo",
+    "leftHanded": "Canhoto",
+    "rightHanded": "Destro",
+    "leftHandedActive": "Canhoto",
+    "save": "Salvar",
+    "saved": "Salvo",
+    "savedChords": "Acordes salvos",
+    "noSaved": "Toque na estrela para fixar acordes.",
+    "share": "Compartilhar",
+    "copiedShare": "Link e resumo copiados.",
+    "removedSaved": "Removido dos salvos.",
+    "undo": "Desfazer",
+    "savedNotice": "Salvo nos favoritos.",
+    "labelFingers": "Dedos",
+    "labelIntervals": "Intervalos",
+    "labelNotes": "Notas",
+    "cagedMap": "Mapa CAGED",
+    "openPos": "Aberto",
+    "formSuffix": "forma",
+    "fretAbbr": "casa",
+    "prevPos": "Posição anterior",
+    "nextPos": "Próxima posição",
+    "rootLabel": "Tônica",
+    "qualityLabel": "Tipo de acorde",
+    "tonesLabel": "Notas",
+    "prefsTitle": "Preferências",
+    "accidentalLabel": "Acidentes",
+    "accAuto": "Auto",
+    "accSharp": "Sustenidos (♯)",
+    "accFlat": "Bemóis (♭)",
+    "volumeLabel": "Volume",
+    "backupTitle": "Backup",
+    "exportBackup": "Exportar JSON",
+    "importBackup": "Importar JSON",
+    "backupExported": "Backup baixado.",
+    "backupImported": "Backup restaurado.",
+    "backupInvalid": "Arquivo inválido.",
+    "guideDiagram": "× abafada, ○ solta, ponto terracota = tônica (R), barra = pestana. Toque em uma corda para ouvir.",
+    "guideCaged": "Alterne posições acima ou clique no braço 0–15.",
+    "guideKeys": "Modo canhoto e atalhos: Espaço, U, A, L, 1–6, ←/→.",
+    "guideAudio": "Síntese Web Audio integrada. No iOS desligue o modo silencioso.",
+    "guideTitle": "Como usar",
+    "errorRecover": "Ocorreu um erro. Recarregue a página.",
+    "reloadBtn": "Recarregar"
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Accords de Guitare",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "otherApps": "Autres apps de TaiOne ↗",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "strumDown": "Gratter",
+    "strumUp": "Haut",
+    "arpeggio": "Arpège",
+    "leftHanded": "Gaucher",
+    "rightHanded": "Droitier",
+    "leftHandedActive": "Gaucher",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "savedChords": "Favoris",
+    "noSaved": "Touchez l’étoile pour épingler un accord.",
+    "share": "Partager",
+    "copiedShare": "Lien et résumé copiés.",
+    "removedSaved": "Retiré des favoris.",
+    "undo": "Annuler",
+    "savedNotice": "Ajouté aux favoris.",
+    "labelFingers": "Doigts",
+    "labelIntervals": "Intervalles",
+    "labelNotes": "Notes",
+    "cagedMap": "Carte CAGED",
+    "openPos": "Ouvert",
+    "formSuffix": "forme",
+    "fretAbbr": "case",
+    "prevPos": "Position précédente",
+    "nextPos": "Position suivante",
+    "rootLabel": "Fondamentale",
+    "qualityLabel": "Type d’accord",
+    "tonesLabel": "Notes",
+    "prefsTitle": "Préférences",
+    "accidentalLabel": "Altérations",
+    "accAuto": "Auto",
+    "accSharp": "Dièses (♯)",
+    "accFlat": "Bémols (♭)",
+    "volumeLabel": "Volume",
+    "backupTitle": "Sauvegarde",
+    "exportBackup": "Exporter JSON",
+    "importBackup": "Importer JSON",
+    "backupExported": "Sauvegarde téléchargée.",
+    "backupImported": "Sauvegarde restaurée.",
+    "backupInvalid": "Fichier invalide.",
+    "guideDiagram": "× étouffée, ○ à vide, point terre cuite = tonique (R), barre = barré. Touchez une corde pour l’entendre.",
+    "guideCaged": "Changez de position ci-dessus ou sur le manche 0–15.",
+    "guideKeys": "Mode gaucher et raccourcis : Espace, U, A, L, 1–6, ←/→.",
+    "guideAudio": "Synthèse Web Audio intégrée. Désactivez le silence sur iOS.",
+    "guideTitle": "Mode d’emploi",
+    "errorRecover": "Une erreur est survenue. Rechargez la page.",
+    "reloadBtn": "Recharger"
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Gitarrenakkorde",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "otherApps": "Weitere Apps von TaiOne ↗",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "strumDown": "Anschlagen",
+    "strumUp": "Auf",
+    "arpeggio": "Arpeggio",
+    "leftHanded": "Linkshänder",
+    "rightHanded": "Rechtshänder",
+    "leftHandedActive": "Linkshänder",
+    "save": "Merken",
+    "saved": "Gemerkt",
+    "savedChords": "Gespeichert",
+    "noSaved": "Stern tippen, um Akkorde zu merken.",
+    "share": "Teilen",
+    "copiedShare": "Link und Akkord kopiert.",
+    "removedSaved": "Aus Favoriten entfernt.",
+    "undo": "Rückgängig",
+    "savedNotice": "Gespeichert.",
+    "labelFingers": "Finger",
+    "labelIntervals": "Intervalle",
+    "labelNotes": "Töne",
+    "cagedMap": "CAGED-Griffbrett",
+    "openPos": "Offen",
+    "formSuffix": "Form",
+    "fretAbbr": "Bund",
+    "prevPos": "Vorherige Lage",
+    "nextPos": "Nächste Lage",
+    "rootLabel": "Grundton",
+    "qualityLabel": "Akkordtyp",
+    "tonesLabel": "Töne",
+    "prefsTitle": "Einstellungen",
+    "accidentalLabel": "Vorzeichen",
+    "accAuto": "Auto",
+    "accSharp": "Kreuz (♯)",
+    "accFlat": "Be (♭)",
+    "volumeLabel": "Lautstärke",
+    "backupTitle": "Sicherung",
+    "exportBackup": "JSON exportieren",
+    "importBackup": "JSON importieren",
+    "backupExported": "Sicherung geladen.",
+    "backupImported": "Wiederhergestellt.",
+    "backupInvalid": "Ungültige Datei.",
+    "guideDiagram": "× gedämpft, ○ leer, brauner Punkt = Grundton (R), Balken = Barré. Saite antippen zum Hören.",
+    "guideCaged": "Lagen oben oder auf dem 0–15-Bund-Griffbrett wechseln.",
+    "guideKeys": "Linkshänder-Modus & Kürzel: Leertaste, U, A, L, 1–6, ←/→.",
+    "guideAudio": "Interne Web-Audio-Synthese. Auf iOS Stummschalter prüfen.",
+    "guideTitle": "Anleitung",
+    "errorRecover": "Fehler aufgetreten. Bitte neu laden.",
+    "reloadBtn": "Neu laden"
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Accordi per Chitarra",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "otherApps": "Altre app di TaiOne ↗",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "strumDown": "Suona",
+    "strumUp": "Su",
+    "arpeggio": "Arpeggio",
+    "leftHanded": "Mancino",
+    "rightHanded": "Destro",
+    "leftHandedActive": "Mancino",
+    "save": "Salva",
+    "saved": "Salvato",
+    "savedChords": "Salvati",
+    "noSaved": "Tocca la stella per fissare gli accordi.",
+    "share": "Condividi",
+    "copiedShare": "Link e riepilogo copiati.",
+    "removedSaved": "Rimosso dai salvati.",
+    "undo": "Annulla",
+    "savedNotice": "Salvato nei preferiti.",
+    "labelFingers": "Dita",
+    "labelIntervals": "Intervalli",
+    "labelNotes": "Note",
+    "cagedMap": "Mappa CAGED",
+    "openPos": "Aperto",
+    "formSuffix": "forma",
+    "fretAbbr": "t",
+    "prevPos": "Posizione precedente",
+    "nextPos": "Posizione successiva",
+    "rootLabel": "Tonica",
+    "qualityLabel": "Tipo di accordo",
+    "tonesLabel": "Note",
+    "prefsTitle": "Preferenze",
+    "accidentalLabel": "Alterazioni",
+    "accAuto": "Auto",
+    "accSharp": "Diesis (♯)",
+    "accFlat": "Bemolle (♭)",
+    "volumeLabel": "Volume",
+    "backupTitle": "Backup",
+    "exportBackup": "Esporta JSON",
+    "importBackup": "Importa JSON",
+    "backupExported": "Backup scaricato.",
+    "backupImported": "Ripristinato.",
+    "backupInvalid": "File non valido.",
+    "guideDiagram": "× muta, ○ vuota, punto terracotta = tonica (R), barra = barrè. Tocca una corda per ascoltarla.",
+    "guideCaged": "Cambia posizione sopra o sulla tastiera 0–15.",
+    "guideKeys": "Modalità mancino e tasti: Spazio, U, A, L, 1–6, ←/→.",
+    "guideAudio": "Sintesi Web Audio integrata. Su iOS togli il silenzioso.",
+    "guideTitle": "Guida",
+    "errorRecover": "Errore imprevisto. Ricarica la pagina.",
+    "reloadBtn": "Ricarica"
+  },
+  "ru": {
+    "name": "Русский",
+    "appTitle": "Аккорды для гитары",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "otherApps": "Другие приложения TaiOne ↗",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "strumDown": "Бой",
+    "strumUp": "Вверх",
+    "arpeggio": "Арпеджио",
+    "leftHanded": "Левша",
+    "rightHanded": "Правша",
+    "leftHandedActive": "Левша",
+    "save": "Сохранить",
+    "saved": "Сохранено",
+    "savedChords": "Избранное",
+    "noSaved": "Нажмите звёздочку, чтобы закрепить аккорд.",
+    "share": "Поделиться",
+    "copiedShare": "Ссылка и аккорд скопированы.",
+    "removedSaved": "Удалено из избранного.",
+    "undo": "Отменить",
+    "savedNotice": "Добавлено в избранное.",
+    "labelFingers": "Пальцы",
+    "labelIntervals": "Интервалы",
+    "labelNotes": "Ноты",
+    "cagedMap": "Карта CAGED",
+    "openPos": "Открытый",
+    "formSuffix": "форма",
+    "fretAbbr": "л.",
+    "prevPos": "Предыдущая позиция",
+    "nextPos": "Следующая позиция",
+    "rootLabel": "Тоника",
+    "qualityLabel": "Тип аккорда",
+    "tonesLabel": "Ноты",
+    "prefsTitle": "Настройки",
+    "accidentalLabel": "Знаки альтерации",
+    "accAuto": "Авто",
+    "accSharp": "Диезы (♯)",
+    "accFlat": "Бемоли (♭)",
+    "volumeLabel": "Громкость",
+    "backupTitle": "Резервная копия",
+    "exportBackup": "Экспорт JSON",
+    "importBackup": "Импорт JSON",
+    "backupExported": "Файл сохранён.",
+    "backupImported": "Восстановлено.",
+    "backupInvalid": "Неверный файл.",
+    "guideDiagram": "× заглушена, ○ открытая, точка терракота = тоника (R), полоса = баррэ. Нажмите струну для звука.",
+    "guideCaged": "Переключайте позиции выше или на грифе 0–15.",
+    "guideKeys": "Режим левши и клавиши: Пробел, U, A, L, 1–6, ←/→.",
+    "guideAudio": "Встроенный синтез Web Audio. На iOS отключите беззвучный режим.",
+    "guideTitle": "Как пользоваться",
+    "errorRecover": "Произошла ошибка. Обновите страницу.",
+    "reloadBtn": "Обновить"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appTitle": "Gitar Akorları",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "otherApps": "TaiOne’ın diğer uygulamaları ↗",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "strumDown": "Çal",
+    "strumUp": "Yukarı",
+    "arpeggio": "Arpej",
+    "leftHanded": "Solak",
+    "rightHanded": "Sağ el",
+    "leftHandedActive": "Solak",
+    "save": "Kaydet",
+    "saved": "Kaydedildi",
+    "savedChords": "Kayıtlı",
+    "noSaved": "Akor sabitlemek için yıldıza dokunun.",
+    "share": "Paylaş",
+    "copiedShare": "Bağlantı kopyalandı.",
+    "removedSaved": "Kayıtlardan kaldırıldı.",
+    "undo": "Geri al",
+    "savedNotice": "Favorilere eklendi.",
+    "labelFingers": "Parmak",
+    "labelIntervals": "Aralık",
+    "labelNotes": "Nota",
+    "cagedMap": "CAGED klavye",
+    "openPos": "Açık",
+    "formSuffix": "form",
+    "fretAbbr": "p.",
+    "prevPos": "Önceki pozisyon",
+    "nextPos": "Sonraki pozisyon",
+    "rootLabel": "Kök nota",
+    "qualityLabel": "Akor türü",
+    "tonesLabel": "Notalar",
+    "prefsTitle": "Tercihler",
+    "accidentalLabel": "Değiştiriciler",
+    "accAuto": "Oto",
+    "accSharp": "Diyez (♯)",
+    "accFlat": "Bemol (♭)",
+    "volumeLabel": "Ses",
+    "backupTitle": "Yedekle",
+    "exportBackup": "JSON dışa aktar",
+    "importBackup": "JSON içe aktar",
+    "backupExported": "Yedek indirildi.",
+    "backupImported": "Geri yüklendi.",
+    "backupInvalid": "Geçersiz dosya.",
+    "guideDiagram": "× kapalı, ○ boş, renkli nokta = kök (R), çizgi = bare. Tek tel dinlemek için tele dokunun.",
+    "guideCaged": "Yukarıdan veya 0–15 perde haritasından pozisyon değiştirin.",
+    "guideKeys": "Solak modu ve kısayollar: Boşluk, U, A, L, 1–6, ←/→.",
+    "guideAudio": "Yerleşik Web Audio sentezi. iOS’ta sessiz anahtarı kontrol edin.",
+    "guideTitle": "Kullanım",
+    "errorRecover": "Hata oluştu. Yenileyin.",
+    "reloadBtn": "Yenile"
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "كوردات الجيتار",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "otherApps": "تطبيقات TaiOne الأخرى ↗",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "strumDown": "عزف",
+    "strumUp": "لأعلى",
+    "arpeggio": "أربيجيو",
+    "leftHanded": "أعسر",
+    "rightHanded": "أيمن",
+    "leftHandedActive": "أعسر",
+    "save": "حفظ",
+    "saved": "محفوظ",
+    "savedChords": "المحفوظة",
+    "noSaved": "اضغط النجمة لتثبيت الكورد هنا.",
+    "share": "مشاركة",
+    "copiedShare": "تم نسخ الرابط والملخص.",
+    "removedSaved": "أُزيل من المحفوظة.",
+    "undo": "تراجع",
+    "savedNotice": "تم الحفظ.",
+    "labelFingers": "الأصابع",
+    "labelIntervals": "المسافات",
+    "labelNotes": "النوتات",
+    "cagedMap": "خريطة CAGED",
+    "openPos": "مفتوح",
+    "formSuffix": "شكل",
+    "fretAbbr": "ف",
+    "prevPos": "الوضع السابق",
+    "nextPos": "الوضع التالي",
+    "rootLabel": "الأساس",
+    "qualityLabel": "نوع الكورد",
+    "tonesLabel": "النوتات",
+    "prefsTitle": "التفضيلات",
+    "accidentalLabel": "العلامات",
+    "accAuto": "تلقائي",
+    "accSharp": "دييز (♯)",
+    "accFlat": "بيمول (♭)",
+    "volumeLabel": "الصوت",
+    "backupTitle": "نسخ احتياطي",
+    "exportBackup": "تصدير JSON",
+    "importBackup": "استيراد JSON",
+    "backupExported": "تم تنزيل النسخة.",
+    "backupImported": "تمت الاستعادة.",
+    "backupInvalid": "ملف غير صالح.",
+    "guideDiagram": "× مكتوم، ○ مفتوح، النقطة الملوّنة هي الأساس (R)، والشريط هو الباريه. انقر أي وتر لسماعه.",
+    "guideCaged": "بدّل الأوضاع أعلاه أو عبر خريطة 0–15.",
+    "guideKeys": "وضع الأعسر والاختصارات: Space وU وA وL و1–6 و←/→.",
+    "guideAudio": "توليد Web Audio مدمج. عطّل الصامت في iOS.",
+    "guideTitle": "طريقة الاستخدام",
+    "errorRecover": "حدث خطأ. أعد التحميل.",
+    "reloadBtn": "إعادة تحميل"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "गिटार कॉर्ड्स",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "otherApps": "TaiOne के अन्य ऐप देखें ↗",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "strumDown": "स्ट्रम",
+    "strumUp": "ऊपर",
+    "arpeggio": "आर्पेजियो",
+    "leftHanded": "बायाँ हाथ",
+    "rightHanded": "दायाँ हाथ",
+    "leftHandedActive": "बायाँ हाथ",
+    "save": "सहेजें",
+    "saved": "सहेजा गया",
+    "savedChords": "सहेजे गए कॉर्ड",
+    "noSaved": "कॉर्ड जोड़ने के लिए स्टार दबाएँ।",
+    "share": "शेयर",
+    "copiedShare": "लिंक और सारांश कॉपी हुए।",
+    "removedSaved": "हटाया गया।",
+    "undo": "पूर्ववत",
+    "savedNotice": "पसंदीदा में सहेजा गया।",
+    "labelFingers": "उँगलियाँ",
+    "labelIntervals": "अंतराल",
+    "labelNotes": "स्वर",
+    "cagedMap": "CAGED फ़्रेटबोर्ड",
+    "openPos": "ओपन",
+    "formSuffix": "आकार",
+    "fretAbbr": "फ्रेट",
+    "prevPos": "पिछली स्थिति",
+    "nextPos": "अगली स्थिति",
+    "rootLabel": "रूट",
+    "qualityLabel": "कॉर्ड प्रकार",
+    "tonesLabel": "स्वर",
+    "prefsTitle": "पसंद",
+    "accidentalLabel": "चिह्न",
+    "accAuto": "ऑटो",
+    "accSharp": "शार्प (♯)",
+    "accFlat": "फ़्लैट (♭)",
+    "volumeLabel": "आवाज़",
+    "backupTitle": "बैकअप",
+    "exportBackup": "JSON निर्यात",
+    "importBackup": "JSON आयात",
+    "backupExported": "बैकअप डाउनलोड हुआ।",
+    "backupImported": "पुनर्स्थापित।",
+    "backupInvalid": "अमान्य फ़ाइल।",
+    "guideDiagram": "× म्यूट, ○ खुला तार, रंगीन बिंदु रूट (R) और बार बैरे दिखाता है। किसी भी तार पर टैप करें।",
+    "guideCaged": "ऊपर या 0–15 फ़्रेट मैप पर पोज़ीशन बदलें।",
+    "guideKeys": "लेफ़्ट-हैंड और शॉर्टकट: Space, U, A, L, 1–6, ←/→।",
+    "guideAudio": "बिल्ट-इन Web Audio सिंथेसिस। iOS पर साइलेंट स्विच जाँचें।",
+    "guideTitle": "उपयोग विधि",
+    "errorRecover": "त्रुटि हुई। रीलोड करें।",
+    "reloadBtn": "रीलोड"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appTitle": "গিটার কর্ড",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "otherApps": "TaiOne-এর আরও অ্যাপ ↗",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "strumDown": "স্ট্রাম",
+    "strumUp": "উপরে",
+    "arpeggio": "আর্পেজিও",
+    "leftHanded": "বামহাতি",
+    "rightHanded": "ডানহাতি",
+    "leftHandedActive": "বামহাতি",
+    "save": "সংরক্ষণ",
+    "saved": "সংরক্ষিত",
+    "savedChords": "সংরক্ষিত কর্ড",
+    "noSaved": "কর্ড রাখতে তারায় ট্যাপ করুন।",
+    "share": "শেয়ার",
+    "copiedShare": "লিংক ও সারাংশ কপি হয়েছে।",
+    "removedSaved": "সরানো হয়েছে।",
+    "undo": "পূর্বাবস্থা",
+    "savedNotice": "সংরক্ষিত হয়েছে।",
+    "labelFingers": "আঙুল",
+    "labelIntervals": "ইন্টারভাল",
+    "labelNotes": "নোট",
+    "cagedMap": "CAGED ম্যাপ",
+    "openPos": "ওপেন",
+    "formSuffix": "ফর্ম",
+    "fretAbbr": "ফ্রেট",
+    "prevPos": "আগের অবস্থান",
+    "nextPos": "পরের অবস্থান",
+    "rootLabel": "রুট",
+    "qualityLabel": "কর্ডের ধরন",
+    "tonesLabel": "নোটসমূহ",
+    "prefsTitle": "পছন্দ",
+    "accidentalLabel": "চিহ্ন",
+    "accAuto": "অটো",
+    "accSharp": "শার্প (♯)",
+    "accFlat": "ফ্ল্যাট (♭)",
+    "volumeLabel": "ভলিউম",
+    "backupTitle": "ব্যাকআপ",
+    "exportBackup": "JSON এক্সপোর্ট",
+    "importBackup": "JSON ইম্পোর্ট",
+    "backupExported": "ব্যাকআপ ডাউনলোড হয়েছে।",
+    "backupImported": "পুনরুদ্ধার হয়েছে।",
+    "backupInvalid": "অবৈধ ফাইল।",
+    "guideDiagram": "× মিউট, ○ ওপেন, রঙিন বিন্দু রুট (R)। যেকোনো তারে ট্যাপ করে শুনুন।",
+    "guideCaged": "উপরে বা 0–15 ফ্রেট ম্যাপ থেকে অবস্থান বদলান।",
+    "guideKeys": "বামহাতি মোড ও শর্টকাট: Space, U, A, L, 1–6, ←/→।",
+    "guideAudio": "বিল্ট-ইন Web Audio সাউন্ড। iOS-এ সাইলেন্ট সুইচ দেখুন।",
+    "guideTitle": "ব্যবহারবিধি",
+    "errorRecover": "ত্রুটি হয়েছে। রিলোড করুন।",
+    "reloadBtn": "রিলোড"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Kord Gitar",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "otherApps": "Aplikasi lain dari TaiOne ↗",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "strumDown": "Genjreng",
+    "strumUp": "Atas",
+    "arpeggio": "Arpeggio",
+    "leftHanded": "Kidal",
+    "rightHanded": "Kanan",
+    "leftHandedActive": "Kidal",
+    "save": "Simpan",
+    "saved": "Tersimpan",
+    "savedChords": "Kord tersimpan",
+    "noSaved": "Ketuk bintang untuk menyematkan kord.",
+    "share": "Bagikan",
+    "copiedShare": "Tautan & ringkasan disalin.",
+    "removedSaved": "Dihapus dari simpanan.",
+    "undo": "Urungkan",
+    "savedNotice": "Tersimpan.",
+    "labelFingers": "Jari",
+    "labelIntervals": "Interval",
+    "labelNotes": "Nada",
+    "cagedMap": "Peta CAGED",
+    "openPos": "Terbuka",
+    "formSuffix": "bentuk",
+    "fretAbbr": "fr",
+    "prevPos": "Posisi sebelumnya",
+    "nextPos": "Posisi berikutnya",
+    "rootLabel": "Akar",
+    "qualityLabel": "Jenis kord",
+    "tonesLabel": "Nada",
+    "prefsTitle": "Preferensi",
+    "accidentalLabel": "Kres/Mol",
+    "accAuto": "Auto",
+    "accSharp": "Kres (♯)",
+    "accFlat": "Mol (♭)",
+    "volumeLabel": "Volume",
+    "backupTitle": "Cadangan",
+    "exportBackup": "Ekspor JSON",
+    "importBackup": "Impor JSON",
+    "backupExported": "Cadangan diunduh.",
+    "backupImported": "Berhasil dipulihkan.",
+    "backupInvalid": "File tidak valid.",
+    "guideDiagram": "× senar mati, ○ terbuka, titik terakota = nada dasar (R), balok = barre. Ketuk senar untuk mendengar.",
+    "guideCaged": "Ganti posisi di atas atau di peta fret 0–15.",
+    "guideKeys": "Mode kidal & pintasan: Spasi, U, A, L, 1–6, ←/→.",
+    "guideAudio": "Sintesis Web Audio bawaan. Matikan mode senyap di iOS.",
+    "guideTitle": "Cara pakai",
+    "errorRecover": "Terjadi kesalahan. Muat ulang.",
+    "reloadBtn": "Muat ulang"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Hợp âm Guitar",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "otherApps": "Ứng dụng khác của TaiOne ↗",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "strumDown": "Quạt",
+    "strumUp": "Lên",
+    "arpeggio": "Rải dây",
+    "leftHanded": "Tay trái",
+    "rightHanded": "Tay phải",
+    "leftHandedActive": "Tay trái",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "savedChords": "Đã lưu",
+    "noSaved": "Chạm ngôi sao để ghim hợp âm.",
+    "share": "Chia sẻ",
+    "copiedShare": "Đã sao chép liên kết.",
+    "removedSaved": "Đã bỏ lưu.",
+    "undo": "Hoàn tác",
+    "savedNotice": "Đã lưu.",
+    "labelFingers": "Ngón",
+    "labelIntervals": "Quãng",
+    "labelNotes": "Nốt",
+    "cagedMap": "Bản đồ CAGED",
+    "openPos": "Mở",
+    "formSuffix": "dáng",
+    "fretAbbr": "ng.",
+    "prevPos": "Thế trước",
+    "nextPos": "Thế tiếp",
+    "rootLabel": "Nốt gốc",
+    "qualityLabel": "Loại hợp âm",
+    "tonesLabel": "Các nốt",
+    "prefsTitle": "Tùy chọn",
+    "accidentalLabel": "Dấu hóa",
+    "accAuto": "Tự động",
+    "accSharp": "Thăng (♯)",
+    "accFlat": "Giáng (♭)",
+    "volumeLabel": "Âm lượng",
+    "backupTitle": "Sao lưu",
+    "exportBackup": "Xuất JSON",
+    "importBackup": "Nhập JSON",
+    "backupExported": "Đã tải bản sao lưu.",
+    "backupImported": "Đã khôi phục.",
+    "backupInvalid": "Tệp không hợp lệ.",
+    "guideDiagram": "× tắt dây, ○ buông, chấm nâu = nốt gốc (R), thanh = chặn (barre). Chạm từng dây để nghe.",
+    "guideCaged": "Đổi thế tay phía trên hoặc trên cần đàn 0–15.",
+    "guideKeys": "Chế độ tay trái & phím tắt: Space, U, A, L, 1–6, ←/→.",
+    "guideAudio": "Tổng hợp Web Audio tích hợp. Tắt im lặng trên iOS.",
+    "guideTitle": "Cách dùng",
+    "errorRecover": "Đã xảy ra lỗi. Hãy tải lại.",
+    "reloadBtn": "Tải lại"
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "คอร์ดกีตาร์",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "otherApps": "แอปอื่น ๆ ของ TaiOne ↗",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "strumDown": "ดีด",
+    "strumUp": "ขึ้น",
+    "arpeggio": "อาร์เปจจิโอ",
+    "leftHanded": "มือซ้าย",
+    "rightHanded": "มือขวา",
+    "leftHandedActive": "มือซ้าย",
+    "save": "บันทึก",
+    "saved": "บันทึกแล้ว",
+    "savedChords": "คอร์ดที่บันทึก",
+    "noSaved": "แตะดาวเพื่อปักหมุดคอร์ด",
+    "share": "แชร์",
+    "copiedShare": "คัดลอกลิงก์แล้ว",
+    "removedSaved": "ลบออกแล้ว",
+    "undo": "เลิกทำ",
+    "savedNotice": "บันทึกแล้ว",
+    "labelFingers": "นิ้ว",
+    "labelIntervals": "ขั้นคู่",
+    "labelNotes": "โน้ต",
+    "cagedMap": "แผนที่ CAGED",
+    "openPos": "เปิด",
+    "formSuffix": "ฟอร์ม",
+    "fretAbbr": "เฟร็ต",
+    "prevPos": "ตำแหน่งก่อนหน้า",
+    "nextPos": "ตำแหน่งถัดไป",
+    "rootLabel": "รูท",
+    "qualityLabel": "ชนิดคอร์ด",
+    "tonesLabel": "โน้ต",
+    "prefsTitle": "การตั้งค่า",
+    "accidentalLabel": "เครื่องหมาย",
+    "accAuto": "อัตโนมัติ",
+    "accSharp": "ชาร์ป (♯)",
+    "accFlat": "แฟลต (♭)",
+    "volumeLabel": "ระดับเสียง",
+    "backupTitle": "สำรองข้อมูล",
+    "exportBackup": "ส่งออก JSON",
+    "importBackup": "นำเข้า JSON",
+    "backupExported": "ดาวน์โหลดแล้ว",
+    "backupImported": "กู้คืนแล้ว",
+    "backupInvalid": "ไฟล์ไม่ถูกต้อง",
+    "guideDiagram": "× สายบอด, ○ สายเปิด, จุดสีน้ำตาลคือรูท (R), แถบคือทาบสาย แตะสายเพื่อฟังเสียง",
+    "guideCaged": "เปลี่ยนตำแหน่งด้านบนหรือแผนที่ 0–15 เฟร็ต",
+    "guideKeys": "โหมดมือซ้ายและคีย์ลัด: Space, U, A, L, 1–6, ←/→",
+    "guideAudio": "เสียงสังเคราะห์ Web Audio ในตัว ปิดโหมดเงียบบน iOS",
+    "guideTitle": "วิธีใช้",
+    "errorRecover": "เกิดข้อผิดพลาด กรุณาโหลดใหม่",
+    "reloadBtn": "โหลดใหม่"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Music theory engine & verified CAGED chord voicing database for standard tuning (E2 A2 D3 G3 B3 E4).
+// Every voicing generated from these templates is verified to contain only legal chord tones
+// and stay within a playable human fret span (<= 4 frets).
+
+const ChordEngine = (() => {
+  const OPEN_MIDI = [40, 45, 50, 55, 59, 64]; // E2, A2, D3, G3, B3, E4
+  const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
+
+  const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  // Guitar-friendly mixed defaults (matching standard fake books & SmartChord/GuitarTuna)
+  const NOTES_AUTO  = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+  const INTERVAL_LABELS = {
+    0: 'R', 1: 'b2', 2: '2', 3: 'b3', 4: '3', 5: '4',
+    6: 'b5', 7: '5', 8: '#5', 9: '6', 10: 'b7', 11: '7'
+  };
+
+  // Quality order tuned for 80/20 everyday guitarists (most common first)
+  const QUALITIES = [
+    {
+      id: 'maj', symbol: '', formula: '1 · 3 · 5',
+      allowed: [0, 4, 7], required: [0, 4, 7],
+      label: { en: 'Major', 'zh-TW': '大三和弦' },
+      intervalNames: { 0: 'R', 4: '3', 7: '5' },
+      shapes: [
+        // C-form (ref: C)
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 0, 1, 0], openFingers: [0, 3, 2, 0, 1, 0], moveFingers: [0, 4, 3, 1, 2, 1], barre: { rel: 0, from: 3, to: 5, finger: 1 } },
+        // A-form (ref: A)
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 2, 2, 0], openFingers: [0, 0, 1, 2, 3, 0], moveFingers: [0, 1, 2, 3, 4, 1], barre: { rel: 0, from: 1, to: 5, finger: 1 } },
+        // G-form (ref: G) — open full 6-string, movable ergonomic 5-string CAGED grip (3-fret span)
+        { form: 'G', refPc: 7, frets: [3, 2, 0, 0, 0, 3], openOnly: true, openFingers: [2, 1, 0, 0, 0, 3] },
+        { form: 'G', refPc: 7, frets: [3, 2, 0, 0, 0, -1], moveOnly: true, moveFingers: [3, 2, 1, 1, 1, 0], barre: { rel: 0, from: 2, to: 4, finger: 1 } },
+        // E-form (ref: E)
+        { form: 'E', refPc: 4, frets: [0, 2, 2, 1, 0, 0], openFingers: [0, 2, 3, 1, 0, 0], moveFingers: [1, 3, 4, 2, 1, 1], barre: { rel: 0, from: 0, to: 5, finger: 1 } },
+        // D-form (ref: D)
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 3, 2], openFingers: [0, 0, 0, 1, 3, 2], moveFingers: [0, 0, 1, 2, 4, 3] }
+      ]
+    },
+    {
+      id: 'm', symbol: 'm', formula: '1 · b3 · 5',
+      allowed: [0, 3, 7], required: [0, 3, 7],
+      label: { en: 'Minor', 'zh-TW': '小三和弦' },
+      intervalNames: { 0: 'R', 3: 'b3', 7: '5' },
+      shapes: [
+        // Am-form (ref: A)
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 2, 1, 0], openFingers: [0, 0, 2, 3, 1, 0], moveFingers: [0, 1, 3, 4, 2, 1], barre: { rel: 0, from: 1, to: 5, finger: 1 } },
+        // Em-form (ref: E)
+        { form: 'E', refPc: 4, frets: [0, 2, 2, 0, 0, 0], openFingers: [0, 2, 3, 0, 0, 0], moveFingers: [1, 3, 4, 1, 1, 1], barre: { rel: 0, from: 0, to: 5, finger: 1 } },
+        // Dm-form (ref: D)
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 3, 1], openFingers: [0, 0, 0, 2, 3, 1], moveFingers: [0, 0, 1, 3, 4, 2] },
+        // Cm-form (ref: C) ergonomic 4-string triad box
+        { form: 'C', refPc: 0, frets: [-1, 3, 1, 0, 1, -1], moveOnly: true, moveFingers: [0, 4, 2, 1, 3, 0] },
+        // Gm-form (ref: G) ergonomic upper-string triad box
+        { form: 'G', refPc: 7, frets: [-1, -1, 0, 0, 3, 3], openOnly: true, openFingers: [0, 0, 0, 0, 3, 4] },
+        { form: 'G', refPc: 7, frets: [3, 1, 0, 0, 3, -1], moveOnly: true, moveFingers: [3, 2, 1, 1, 4, 0], barre: { rel: 0, from: 2, to: 3, finger: 1 } }
+      ]
+    },
+    {
+      id: '7', symbol: '7', formula: '1 · 3 · 5 · b7',
+      allowed: [0, 4, 7, 10], required: [0, 4, 10],
+      label: { en: 'Dominant 7', 'zh-TW': '屬七和弦' },
+      intervalNames: { 0: 'R', 4: '3', 7: '5', 10: 'b7' },
+      shapes: [
+        // C7-form (ref: C)
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 3, 1, 0], openOnly: true, openFingers: [0, 3, 2, 4, 1, 0] },
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 3, 1, -1], moveOnly: true, moveFingers: [0, 3, 2, 4, 1, 0] },
+        // A7-form (ref: A)
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 0, 2, 0], openFingers: [0, 0, 2, 0, 3, 0], moveFingers: [0, 1, 3, 1, 4, 1], barre: { rel: 0, from: 1, to: 5, finger: 1 } },
+        // G7-form (ref: G)
+        { form: 'G', refPc: 7, frets: [3, 2, 0, 0, 0, 1], openOnly: true, openFingers: [3, 2, 0, 0, 0, 1] },
+        // E7-form (ref: E)
+        { form: 'E', refPc: 4, frets: [0, 2, 0, 1, 0, 0], openFingers: [0, 2, 0, 1, 0, 0], moveFingers: [1, 3, 1, 2, 1, 1], barre: { rel: 0, from: 0, to: 5, finger: 1 } },
+        // D7-form (ref: D)
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 1, 2], openFingers: [0, 0, 0, 2, 1, 3], moveFingers: [0, 0, 1, 3, 2, 4] }
+      ]
+    },
+    {
+      id: 'maj7', symbol: 'maj7', formula: '1 · 3 · 5 · 7',
+      allowed: [0, 4, 7, 11], required: [0, 4, 11],
+      label: { en: 'Major 7', 'zh-TW': '大七和弦' },
+      intervalNames: { 0: 'R', 4: '3', 7: '5', 11: '7' },
+      shapes: [
+        // Cmaj7-form (ref: C)
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 0, 0, 0], openOnly: true, openFingers: [0, 3, 2, 0, 0, 0] },
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 0, 0, -1], moveOnly: true, moveFingers: [0, 4, 3, 1, 1, 0], barre: { rel: 0, from: 3, to: 4, finger: 1 } },
+        // Amaj7-form (ref: A)
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 1, 2, 0], openFingers: [0, 0, 2, 1, 3, 0], moveFingers: [0, 1, 3, 2, 4, 1], barre: { rel: 0, from: 1, to: 5, finger: 1 } },
+        // Fmaj7/Emaj7-form (ref: F=5, compact shell voicing)
+        { form: 'E', refPc: 5, frets: [1, -1, 2, 2, 1, -1], moveOnly: false, openFingers: [1, 0, 3, 4, 2, 0], moveFingers: [1, 0, 3, 4, 2, 0] },
+        // Dmaj7-form (ref: D)
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 2, 2], openFingers: [0, 0, 0, 1, 2, 3], moveFingers: [0, 0, 1, 3, 3, 3], barre: { rel: 2, from: 3, to: 5, finger: 3 } },
+        // Gmaj7 open (ref: G)
+        { form: 'G', refPc: 7, frets: [3, 2, 0, 0, 0, 2], openOnly: true, openFingers: [3, 1, 0, 0, 0, 2] },
+        // Emaj7 open (ref: E)
+        { form: 'E', refPc: 4, frets: [0, 2, 1, 1, 0, 0], openOnly: true, openFingers: [0, 3, 1, 2, 0, 0] }
+      ]
+    },
+    {
+      id: 'm7', symbol: 'm7', formula: '1 · b3 · 5 · b7',
+      allowed: [0, 3, 7, 10], required: [0, 3, 10],
+      label: { en: 'Minor 7', 'zh-TW': '小七和弦' },
+      intervalNames: { 0: 'R', 3: 'b3', 7: '5', 10: 'b7' },
+      shapes: [
+        // Am7-form (ref: A)
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 0, 1, 0], openFingers: [0, 0, 2, 0, 1, 0], moveFingers: [0, 1, 3, 1, 2, 1], barre: { rel: 0, from: 1, to: 5, finger: 1 } },
+        // Em7-form (ref: E)
+        { form: 'E', refPc: 4, frets: [0, 2, 0, 0, 0, 0], openFingers: [0, 2, 0, 0, 0, 0], moveFingers: [1, 3, 1, 1, 1, 1], barre: { rel: 0, from: 0, to: 5, finger: 1 } },
+        // Gm7-style jazz shell on E string (ref: G)
+        { form: 'G', refPc: 7, frets: [3, -1, 3, 3, 3, -1], moveOnly: true, moveFingers: [1, 0, 2, 3, 4, 0] },
+        // Dm7-form (ref: D)
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 1, 1], openFingers: [0, 0, 0, 2, 1, 1], moveFingers: [0, 0, 1, 4, 2, 3], barre: { rel: 1, from: 4, to: 5, finger: 1 } },
+        // Cm7-form compact (ref: C)
+        { form: 'C', refPc: 0, frets: [-1, 3, 1, 3, 1, -1], moveOnly: true, moveFingers: [0, 3, 1, 4, 1, 0], barre: { rel: 1, from: 2, to: 4, finger: 1 } }
+      ]
+    },
+    {
+      id: 'sus2', symbol: 'sus2', formula: '1 · 2 · 5',
+      allowed: [0, 2, 7], required: [0, 2, 7],
+      label: { en: 'Suspended 2', 'zh-TW': '掛二和弦' },
+      intervalNames: { 0: 'R', 2: '2', 7: '5' },
+      shapes: [
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 2, 0, 0], openFingers: [0, 0, 2, 3, 0, 0], moveFingers: [0, 1, 3, 4, 1, 1], barre: { rel: 0, from: 1, to: 5, finger: 1 } },
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 3, 0], openFingers: [0, 0, 0, 1, 3, 0], moveFingers: [0, 0, 1, 3, 4, 1], barre: { rel: 0, from: 2, to: 5, finger: 1 } },
+        { form: 'E', refPc: 4, frets: [0, 2, 4, 4, -1, -1], openOnly: false, openFingers: [0, 1, 3, 4, 0, 0], moveFingers: [1, 2, 4, 4, 0, 0], barre: { rel: 2, from: 2, to: 3, finger: 4 } },
+        { form: 'C', refPc: 0, frets: [-1, 3, 0, 0, 3, 3], openOnly: true, openFingers: [0, 2, 0, 0, 3, 4] }
+      ]
+    },
+    {
+      id: 'sus4', symbol: 'sus4', formula: '1 · 4 · 5',
+      allowed: [0, 5, 7], required: [0, 5, 7],
+      label: { en: 'Suspended 4', 'zh-TW': '掛四和弦' },
+      intervalNames: { 0: 'R', 5: '4', 7: '5' },
+      shapes: [
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 2, 3, 0], openFingers: [0, 0, 1, 2, 3, 0], moveFingers: [0, 1, 2, 3, 4, 1], barre: { rel: 0, from: 1, to: 5, finger: 1 } },
+        { form: 'E', refPc: 4, frets: [0, 2, 2, 2, 0, 0], openFingers: [0, 1, 2, 3, 0, 0], moveFingers: [1, 2, 3, 4, 1, 1], barre: { rel: 0, from: 0, to: 5, finger: 1 } },
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 3, 3], openFingers: [0, 0, 0, 1, 2, 3], moveFingers: [0, 0, 1, 2, 3, 4] },
+        { form: 'G', refPc: 7, frets: [3, 3, 0, 0, 1, 3], openOnly: true, openFingers: [2, 3, 0, 0, 1, 4] }
+      ]
+    },
+    {
+      id: 'add9', symbol: 'add9', formula: '1 · 3 · 5 · 9',
+      allowed: [0, 2, 4, 7], required: [0, 2, 4],
+      label: { en: 'Add 9', 'zh-TW': '加九和弦' },
+      intervalNames: { 0: 'R', 2: '9', 4: '3', 7: '5' },
+      shapes: [
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 0, 3, 0], openOnly: true, openFingers: [0, 2, 1, 0, 3, 0] },
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 0, 3, -1], moveOnly: true, moveFingers: [0, 3, 2, 1, 4, 0] },
+        { form: 'E', refPc: 5, frets: [1, -1, 3, 2, 1, 3], moveOnly: false, openFingers: [1, 0, 3, 2, 1, 4], moveFingers: [1, 0, 3, 2, 1, 4], barre: { rel: 1, from: 0, to: 4, finger: 1 } },
+        { form: 'D', refPc: 5, frets: [-1, -1, 3, 2, 1, 3], moveOnly: false, openFingers: [0, 0, 3, 2, 1, 4], moveFingers: [0, 0, 3, 2, 1, 4] },
+        { form: 'G', refPc: 7, frets: [3, 2, 0, 2, 0, 3], openOnly: true, openFingers: [2, 1, 0, 3, 0, 4] },
+        { form: 'E', refPc: 4, frets: [0, 2, 4, 1, 0, 0], openOnly: true, openFingers: [0, 2, 4, 1, 0, 0] },
+        { form: 'A', refPc: 2, frets: [-1, 5, 4, 2, 5, -1], moveOnly: false, openFingers: [0, 3, 2, 1, 4, 0], moveFingers: [0, 3, 2, 1, 4, 0] },
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 3, 4], openOnly: true, openFingers: [0, 0, 0, 1, 2, 4] }
+      ]
+    },
+    {
+      id: '5', symbol: '5', formula: '1 · 5',
+      allowed: [0, 7], required: [0, 7],
+      label: { en: 'Power (5)', 'zh-TW': '五度強力' },
+      intervalNames: { 0: 'R', 7: '5' },
+      shapes: [
+        { form: 'E', refPc: 4, frets: [0, 2, 2, -1, -1, -1], openFingers: [0, 1, 2, 0, 0, 0], moveFingers: [1, 3, 4, 0, 0, 0] },
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 2, -1, -1], openFingers: [0, 0, 1, 2, 0, 0], moveFingers: [0, 1, 3, 4, 0, 0] },
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 3, -1], openFingers: [0, 0, 0, 1, 2, 0], moveFingers: [0, 0, 1, 3, 4, 0] }
+      ]
+    },
+    {
+      id: 'dim', symbol: 'dim', formula: '1 · b3 · b5',
+      allowed: [0, 3, 6], required: [0, 3, 6],
+      label: { en: 'Diminished', 'zh-TW': '減三和弦' },
+      intervalNames: { 0: 'R', 3: 'b3', 6: 'b5' },
+      shapes: [
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 1, 3, 1], openFingers: [0, 0, 0, 1, 3, 2], moveFingers: [0, 0, 1, 2, 4, 3] },
+        { form: 'A', refPc: 9, frets: [-1, 0, 1, 2, 1, -1], openFingers: [0, 0, 1, 3, 2, 0], moveFingers: [0, 1, 2, 4, 3, 0] },
+        { form: 'E', refPc: 5, frets: [1, 2, 3, 1, -1, -1], moveOnly: false, openFingers: [1, 2, 4, 1, 0, 0], moveFingers: [1, 2, 4, 1, 0, 0], barre: { rel: 1, from: 0, to: 3, finger: 1 } }
+      ]
+    },
+    {
+      id: 'dim7', symbol: 'dim7', formula: '1 · b3 · b5 · bb7',
+      allowed: [0, 3, 6, 9], required: [0, 3, 6, 9],
+      label: { en: 'Diminished 7', 'zh-TW': '減七和弦' },
+      intervalNames: { 0: 'R', 3: 'b3', 6: 'b5', 9: 'bb7' },
+      shapes: [
+        { form: 'E', refPc: 5, frets: [1, -1, 0, 1, 0, -1], openOnly: false, openFingers: [1, 0, 0, 2, 0, 0], moveFingers: [2, 0, 1, 3, 1, 0], barre: { rel: 0, from: 2, to: 4, finger: 1 } },
+        { form: 'A', refPc: 11, frets: [-1, 2, 3, 1, 3, -1], moveOnly: false, openFingers: [0, 2, 3, 1, 4, 0], moveFingers: [0, 2, 3, 1, 4, 0] },
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 1, 0, 1], openFingers: [0, 0, 0, 1, 0, 2], moveFingers: [0, 0, 1, 3, 2, 4] }
+      ]
+    },
+    {
+      id: 'aug', symbol: 'aug', formula: '1 · 3 · #5',
+      allowed: [0, 4, 8], required: [0, 4, 8],
+      label: { en: 'Augmented', 'zh-TW': '增三和弦' },
+      intervalNames: { 0: 'R', 4: '3', 8: '#5' },
+      shapes: [
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 1, 1, 0], openOnly: true, openFingers: [0, 4, 3, 1, 2, 0] },
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 1, 1, -1], moveOnly: true, moveFingers: [0, 4, 3, 1, 2, 0] },
+        { form: 'E', refPc: 5, frets: [1, -1, 3, 2, 2, -1], moveOnly: false, openFingers: [1, 0, 4, 2, 3, 0], moveFingers: [1, 0, 4, 2, 3, 0] },
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 3, 3, 2], openFingers: [0, 0, 0, 2, 3, 1], moveFingers: [0, 0, 1, 3, 4, 2] }
+      ]
+    },
+    {
+      id: 'm7b5', symbol: 'm7b5', formula: '1 · b3 · b5 · b7',
+      allowed: [0, 3, 6, 10], required: [0, 3, 6, 10],
+      label: { en: 'Half-dim (ø7)', 'zh-TW': '半減七和弦' },
+      intervalNames: { 0: 'R', 3: 'b3', 6: 'b5', 10: 'b7' },
+      shapes: [
+        { form: 'A', refPc: 11, frets: [-1, 2, 3, 2, 3, -1], moveOnly: false, openFingers: [0, 1, 3, 2, 4, 0], moveFingers: [0, 1, 3, 2, 4, 0] },
+        { form: 'E', refPc: 5, frets: [1, -1, 1, 1, 0, -1], openOnly: true, openFingers: [1, 0, 2, 3, 0, 0] },
+        { form: 'E', refPc: 6, frets: [2, -1, 2, 2, 1, -1], moveOnly: false, openFingers: [2, 0, 3, 4, 1, 0], moveFingers: [2, 0, 3, 4, 1, 0] },
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 1, 1, 1], openFingers: [0, 0, 0, 1, 2, 3], moveFingers: [0, 0, 1, 2, 3, 4], barre: { rel: 1, from: 3, to: 5, finger: 2 } }
+      ]
+    },
+    {
+      id: '6', symbol: '6', formula: '1 · 3 · 5 · 6',
+      allowed: [0, 4, 7, 9], required: [0, 4, 9],
+      label: { en: 'Major 6', 'zh-TW': '大六和弦' },
+      intervalNames: { 0: 'R', 4: '3', 7: '5', 9: '6' },
+      shapes: [
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 2, 1, 0], openOnly: true, openFingers: [0, 4, 2, 3, 1, 0] },
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 2, 2, 2], openFingers: [0, 0, 1, 2, 3, 4], moveFingers: [0, 1, 3, 3, 3, 3], barre: { rel: 2, from: 2, to: 5, finger: 3 } },
+        { form: 'E', refPc: 4, frets: [0, 2, 2, 1, 2, 0], openOnly: true, openFingers: [0, 2, 3, 1, 4, 0] },
+        { form: 'G', refPc: 7, frets: [3, -1, 2, 4, 3, -1], moveOnly: false, openFingers: [2, 0, 1, 4, 3, 0], moveFingers: [2, 0, 1, 4, 3, 0] },
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 0, 2], openFingers: [0, 0, 0, 1, 0, 2], moveFingers: [0, 0, 1, 3, 1, 4], barre: { rel: 0, from: 2, to: 4, finger: 1 } }
+      ]
+    },
+    {
+      id: 'm6', symbol: 'm6', formula: '1 · b3 · 5 · 6',
+      allowed: [0, 3, 7, 9], required: [0, 3, 9],
+      label: { en: 'Minor 6', 'zh-TW': '小六和弦' },
+      intervalNames: { 0: 'R', 3: 'b3', 7: '5', 9: '6' },
+      shapes: [
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 2, 1, 2], openFingers: [0, 0, 2, 3, 1, 4], moveFingers: [0, 1, 3, 3, 2, 4] },
+        { form: 'E', refPc: 4, frets: [0, 2, 2, 0, 2, 0], openOnly: true, openFingers: [0, 1, 2, 0, 3, 0] },
+        { form: 'G', refPc: 7, frets: [3, -1, 2, 3, 3, -1], moveOnly: false, openFingers: [2, 0, 1, 3, 4, 0], moveFingers: [2, 0, 1, 3, 4, 0] },
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 0, 1], openFingers: [0, 0, 0, 2, 0, 1], moveFingers: [0, 0, 1, 4, 1, 2], barre: { rel: 0, from: 2, to: 4, finger: 1 } }
+      ]
+    },
+    {
+      id: '9', symbol: '9', formula: '1 · 3 · b7 · 9',
+      allowed: [0, 2, 4, 7, 10], required: [0, 2, 4, 10],
+      label: { en: 'Dominant 9', 'zh-TW': '屬九和弦' },
+      intervalNames: { 0: 'R', 2: '9', 4: '3', 7: '5', 10: 'b7' },
+      shapes: [
+        // Classic C9 funk grip (ref: C)
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 3, 3, -1], moveOnly: false, openFingers: [0, 2, 1, 3, 4, 0], moveFingers: [0, 2, 1, 3, 4, 0] },
+        // Classic E-form 9 grip (ref: F)
+        { form: 'E', refPc: 5, frets: [1, -1, 1, 2, 1, 3], moveOnly: false, openFingers: [1, 0, 2, 3, 1, 4], moveFingers: [1, 0, 1, 2, 1, 4], barre: { rel: 1, from: 0, to: 4, finger: 1 } },
+        // Classic G-form jazz 9 grip (ref: G)
+        { form: 'G', refPc: 7, frets: [3, 2, 3, 2, 3, -1], moveOnly: false, openFingers: [2, 1, 3, 1, 4, 0], moveFingers: [2, 1, 3, 1, 4, 0] },
+        // E9 open (ref: E)
+        { form: 'E', refPc: 4, frets: [0, 2, 0, 1, 0, 2], openOnly: true, openFingers: [0, 2, 0, 1, 0, 3] },
+        // A9 open (ref: A)
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 0, 0, 0], openOnly: true, openFingers: [0, 0, 1, 0, 0, 0] },
+        // C9 with high G (ref: C, 5-string)
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 3, 3, 3], moveOnly: false, openFingers: [0, 2, 1, 3, 3, 3], moveFingers: [0, 2, 1, 3, 3, 3], barre: { rel: 3, from: 3, to: 5, finger: 3 } }
+      ]
+    },
+    {
+      id: 'maj9', symbol: 'maj9', formula: '1 · 3 · 7 · 9',
+      allowed: [0, 2, 4, 7, 11], required: [0, 2, 4, 11],
+      label: { en: 'Major 9', 'zh-TW': '大九和弦' },
+      intervalNames: { 0: 'R', 2: '9', 4: '3', 7: '5', 11: '7' },
+      shapes: [
+        // Classic Cmaj9 movable box (ref: C)
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 4, 3, -1], moveOnly: false, openFingers: [0, 2, 1, 4, 3, 0], moveFingers: [0, 2, 1, 4, 3, 0] },
+        // Cmaj9 open (ref: C)
+        { form: 'C', refPc: 0, frets: [-1, 3, 2, 0, 3, 2], openOnly: true, openFingers: [0, 3, 1, 0, 4, 2] },
+        // E-form maj9 movable (ref: F)
+        { form: 'E', refPc: 5, frets: [1, -1, 2, 2, 1, 3], moveOnly: false, openFingers: [1, 0, 2, 3, 1, 4], moveFingers: [1, 0, 2, 3, 1, 4], barre: { rel: 1, from: 0, to: 4, finger: 1 } },
+        // Amaj9 open (ref: A)
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 1, 0, 0], openOnly: true, openFingers: [0, 0, 2, 1, 0, 0] },
+        // D-string root maj9 shell (ref: F)
+        { form: 'D', refPc: 5, frets: [-1, -1, 3, 2, 5, 3], moveOnly: false, openFingers: [0, 0, 2, 1, 4, 3], moveFingers: [0, 0, 2, 1, 4, 3] }
+      ]
+    },
+    {
+      id: 'm9', symbol: 'm9', formula: '1 · b3 · b7 · 9',
+      allowed: [0, 2, 3, 7, 10], required: [0, 2, 3, 10],
+      label: { en: 'Minor 9', 'zh-TW': '小九和弦' },
+      intervalNames: { 0: 'R', 2: '9', 3: 'b3', 7: '5', 10: 'b7' },
+      shapes: [
+        // Classic Cm9 movable box (ref: C)
+        { form: 'C', refPc: 0, frets: [-1, 3, 1, 3, 3, -1], moveOnly: false, openFingers: [0, 2, 1, 3, 4, 0], moveFingers: [0, 2, 1, 3, 4, 0] },
+        // Em9 open (ref: E)
+        { form: 'E', refPc: 4, frets: [0, 2, 0, 0, 0, 2], openOnly: true, openFingers: [0, 1, 0, 0, 0, 2] },
+        // Am9 open (ref: A)
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 4, 1, 0], openOnly: true, openFingers: [0, 0, 2, 4, 1, 0] },
+        // Fm9/Gm9 E-string root box (ref: F)
+        { form: 'E', refPc: 5, frets: [1, -1, 1, 1, 1, 3], moveOnly: false, openFingers: [1, 0, 1, 1, 1, 3], moveFingers: [1, 0, 1, 1, 1, 3], barre: { rel: 1, from: 0, to: 4, finger: 1 } }
+      ]
+    },
+    {
+      id: '7sus4', symbol: '7sus4', formula: '1 · 4 · 5 · b7',
+      allowed: [0, 5, 7, 10], required: [0, 5, 10],
+      label: { en: '7sus4', 'zh-TW': '屬七掛四' },
+      intervalNames: { 0: 'R', 5: '4', 7: '5', 10: 'b7' },
+      shapes: [
+        { form: 'A', refPc: 9, frets: [-1, 0, 2, 0, 3, 0], openFingers: [0, 0, 1, 0, 2, 0], moveFingers: [0, 1, 3, 1, 4, 1], barre: { rel: 0, from: 1, to: 5, finger: 1 } },
+        { form: 'E', refPc: 4, frets: [0, 2, 0, 2, 0, 0], openFingers: [0, 1, 0, 2, 0, 0], moveFingers: [1, 3, 1, 4, 1, 1], barre: { rel: 0, from: 0, to: 5, finger: 1 } },
+        { form: 'D', refPc: 2, frets: [-1, -1, 0, 2, 1, 3], openFingers: [0, 0, 0, 2, 1, 3], moveFingers: [0, 0, 1, 3, 2, 4] },
+        { form: 'G', refPc: 7, frets: [3, 3, 0, 0, 1, 1], openOnly: true, openFingers: [3, 4, 0, 0, 1, 2] }
+      ]
+    }
+  ];
+
+  function noteName(pc, accidental = 'auto') {
+    const idx = ((pc % 12) + 12) % 12;
+    if (accidental === 'sharp') return NOTES_SHARP[idx];
+    if (accidental === 'flat') return NOTES_FLAT[idx];
+    return NOTES_AUTO[idx];
+  }
+
+  function midiToNote(midi, accidental = 'auto') {
+    const octave = Math.floor(midi / 12) - 1;
+    return noteName(midi % 12, accidental) + octave;
+  }
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function getQuality(id) {
+    return QUALITIES.find(q => q.id === id) || QUALITIES[0];
+  }
+
+  function isValidVoicing(frets, rootPc, quality) {
+    const present = new Set();
+    let minF = Infinity;
+    let maxF = -Infinity;
+    for (let s = 0; s < 6; s++) {
+      const f = frets[s];
+      if (f < 0) continue;
+      if (f > 15) return false;
+      const pc = (OPEN_MIDI[s] + f) % 12;
+      const interval = (pc - rootPc + 12) % 12;
+      if (!quality.allowed.includes(interval)) return false;
+      present.add(interval);
+      if (f > 0) {
+        if (f < minF) minF = f;
+        if (f > maxF) maxF = f;
+      }
+    }
+    for (const req of quality.required) {
+      if (!present.has(req)) return false;
+    }
+    if (minF !== Infinity && maxF - minF > 3) return false; // Max 4-fret box (inclusive)
+    return true;
+  }
+
+  function buildVoicing(template, rootPc, shift) {
+    const frets = template.frets.map(f => (f < 0 ? -1 : f + shift));
+    if (frets.some(f => f > 15)) return null;
+    const isOpen = frets.some(f => f === 0);
+    if (template.openOnly && !isOpen) return null;
+    if (template.moveOnly && isOpen) return null;
+
+    if (!isValidVoicing(frets, rootPc, template._quality)) return null;
+
+    const fingers = (isOpen && template.openFingers) ? [...template.openFingers] : [...template.moveFingers];
+    // Clean finger numbers for muted or open strings
+    for (let s = 0; s < 6; s++) {
+      if (frets[s] <= 0) fingers[s] = 0;
+    }
+
+    let barre = null;
+    if (!isOpen && template.barre) {
+      const fretNum = template.barre.rel + shift;
+      if (fretNum > 0) {
+        // Verify barre covers only frets >= fretNum and at least 2 strings sit on fretNum
+        let touched = 0;
+        let validBarre = true;
+        for (let s = template.barre.from; s <= template.barre.to; s++) {
+          if (frets[s] < fretNum) { validBarre = false; break; }
+          if (frets[s] === fretNum) touched++;
+        }
+        if (validBarre && touched >= 2) {
+          barre = {
+            fret: fretNum,
+            from: template.barre.from,
+            to: template.barre.to,
+            finger: template.barre.finger
+          };
+        }
+      }
+    }
+
+    const fretted = frets.filter(f => f > 0);
+    const minFret = fretted.length ? Math.min(...fretted) : 0;
+    const maxFret = fretted.length ? Math.max(...fretted) : 0;
+    // Standard diagram window: always starts at nut (1) if everything fits within frets 1–4 (and open chord starts at 1)
+    const baseFret = (isOpen && maxFret <= 4) ? 1 : (maxFret <= 4 ? 1 : minFret);
+    const windowSpan = Math.max(4, maxFret - baseFret + 1);
+
+    const midis = frets.map((f, s) => (f < 0 ? null : OPEN_MIDI[s] + f));
+    const intervals = frets.map((f, s) => {
+      if (f < 0) return null;
+      const sem = ((OPEN_MIDI[s] + f) - rootPc + 12) % 12;
+      return template._quality.intervalNames[sem] || INTERVAL_LABELS[sem];
+    });
+
+    return {
+      key: frets.join(','),
+      form: template.form,
+      isOpen,
+      frets,
+      fingers,
+      barre,
+      minFret,
+      maxFret,
+      baseFret,
+      windowFrets: Math.min(5, windowSpan),
+      midis,
+      intervals,
+      isRoot: frets.map((f, s) => f >= 0 && ((OPEN_MIDI[s] + f) % 12 === rootPc))
+    };
+  }
+
+  function getVoicings(rootPc, qualityId) {
+    const q = getQuality(qualityId);
+    const normRoot = ((rootPc % 12) + 12) % 12;
+    const seen = new Set();
+    const out = [];
+
+    for (const tpl of q.shapes) {
+      const bound = { ...tpl, _quality: q };
+      const baseShift = (normRoot - tpl.refPc + 12) % 12;
+      for (const s of [baseShift, baseShift + 12]) {
+        if (s > 13) continue;
+        const v = buildVoicing(bound, normRoot, s);
+        if (!v) continue;
+        if (seen.has(v.key)) continue;
+        // Skip very high redundant duplicates if base fret > 12 and we already have a lower version of the same form
+        if (v.baseFret > 12 && out.some(x => x.form === v.form && x.baseFret <= 12)) continue;
+        seen.add(v.key);
+        out.push(v);
+      }
+    }
+
+    // Sort: Open voicings first (lowest base fret), then ascending neck position (baseFret, minFret)
+    out.sort((a, b) => {
+      if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
+      if (a.minFret !== b.minFret) return a.minFret - b.minFret;
+      return a.maxFret - b.maxFret;
+    });
+
+    // Keep clean top 6 voicings across the neck for focused 80/20 browsing
+    return out.slice(0, 6);
+  }
+
+  function getChordNotes(rootPc, qualityId, accidental = 'auto') {
+    const q = getQuality(qualityId);
+    return q.allowed.map(sem => noteName(rootPc + sem, accidental));
+  }
+
+  function getChordSymbol(rootPc, qualityId, accidental = 'auto') {
+    const q = getQuality(qualityId);
+    return noteName(rootPc, accidental) + q.symbol;
+  }
+
+  return {
+    OPEN_MIDI,
+    STRING_NAMES,
+    QUALITIES,
+    noteName,
+    midiToNote,
+    midiToFreq,
+    getQuality,
+    getVoicings,
+    getChordNotes,
+    getChordSymbol
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = ChordEngine;
+</script>
+<script>
+'use strict';
+
+// Zero-asset realistic acoustic guitar synthesizer using Karplus-Strong synthesis.
+// Designed for iOS Safari safety: lazy AudioContext creation, bounded buffer sizes,
+// visibilitychange suspend, and zero silent audio keep-alive loops.
+
+const GuitarAudio = (() => {
+  let ctx = null;
+  let masterGain = null;
+  let bodyFilter = null;
+  let volume = 0.8;
+  const activeTimers = new Set();
+  const activeSources = new Set();
+
+  function ensureContext() {
+    if (typeof window === 'undefined') return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!ctx || ctx.state === 'closed') {
+      ctx = new AudioCtx();
+      bodyFilter = ctx.createBiquadFilter();
+      bodyFilter.type = 'lowpass';
+      bodyFilter.frequency.value = 3400;
+      bodyFilter.Q.value = 0.7;
+
+      const warmth = ctx.createBiquadFilter();
+      warmth.type = 'peaking';
+      warmth.frequency.value = 185;
+      warmth.Q.value = 1.2;
+      warmth.gain.value = 3.5;
+
+      masterGain = ctx.createGain();
+      masterGain.gain.value = volume * 0.65;
+
+      bodyFilter.connect(warmth);
+      warmth.connect(masterGain);
+      masterGain.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function setVolume(next) {
+    const v = Number(next);
+    if (!Number.isFinite(v)) return;
+    volume = Math.max(0, Math.min(1, v));
+    if (masterGain && ctx) {
+      masterGain.gain.setTargetAtTime(volume * 0.65, ctx.currentTime, 0.02);
+    }
+  }
+
+  function getVolume() {
+    return volume;
+  }
+
+  function stopScheduled() {
+    for (const id of activeTimers) clearTimeout(id);
+    activeTimers.clear();
+  }
+
+  function stopAll() {
+    stopScheduled();
+    for (const src of activeSources) {
+      try { src.stop(); } catch {}
+    }
+    activeSources.clear();
+  }
+
+  // Generate one Karplus-Strong plucked acoustic guitar string buffer
+  function synthesizeStringBuffer(audioCtx, freq, durationSec = 2.1, brightness = 0.5) {
+    const sr = Math.min(48000, Math.max(22050, audioCtx.sampleRate || 44100));
+    const len = Math.floor(sr * durationSec);
+    const buffer = audioCtx.createBuffer(1, len, sr);
+    const data = buffer.getChannelData(0);
+
+    const period = Math.max(2, Math.round(sr / freq));
+    const delayLine = new Float32Array(period);
+
+    // Warm shaped noise excitation (pick transient softened by brightness)
+    let prev = 0;
+    const smooth = 0.25 + (1 - brightness) * 0.55;
+    for (let i = 0; i < period; i++) {
+      const white = Math.random() * 2 - 1;
+      prev = white * (1 - smooth) + prev * smooth;
+      delayLine[i] = prev;
+    }
+
+    // Frequency-dependent damping so low wound strings sustain warmly, high strings sparkle naturally
+    const baseDecay = freq < 140 ? 0.9968 : freq < 260 ? 0.9956 : 0.9938;
+    let idx = 0;
+    for (let i = 0; i < len; i++) {
+      const nextIdx = (idx + 1) % period;
+      const sample = delayLine[idx];
+      data[i] = sample;
+      // 2-point Karplus-Strong averaging filter with gentle decay
+      delayLine[idx] = baseDecay * 0.5 * (sample + delayLine[nextIdx]);
+      idx = nextIdx;
+    }
+
+    // Apply tiny attack/release envelope to eliminate clicks
+    const attack = Math.min(48, len);
+    const release = Math.min(Math.floor(sr * 0.08), len);
+    for (let i = 0; i < attack; i++) data[i] *= i / attack;
+    for (let i = 0; i < release; i++) data[len - 1 - i] *= i / release;
+
+    return buffer;
+  }
+
+  function pluckMidi(midi, opts = {}) {
+    if (!Number.isFinite(midi) || volume <= 0.001) return false;
+    const audioCtx = ensureContext();
+    if (!audioCtx || !bodyFilter) return false;
+
+    const now = audioCtx.currentTime;
+    const when = now + (opts.delaySec || 0);
+    const freq = ChordEngine.midiToFreq(midi);
+    const brightness = opts.brightness ?? (midi < 52 ? 0.42 : midi < 60 ? 0.58 : 0.72);
+    const gainLevel = opts.gain ?? 0.55;
+    const duration = midi < 50 ? 2.4 : midi < 60 ? 2.0 : 1.75;
+
+    try {
+      const buf = synthesizeStringBuffer(audioCtx, freq, duration, brightness);
+      const source = audioCtx.createBufferSource();
+      source.buffer = buf;
+
+      const stringGain = audioCtx.createGain();
+      stringGain.gain.setValueAtTime(gainLevel, when);
+
+      // Slight stereo pan across guitar neck (low strings slightly left, high slightly right)
+      if (typeof audioCtx.createStereoPanner === 'function' && Number.isInteger(opts.stringIndex)) {
+        const panner = audioCtx.createStereoPanner();
+        panner.pan.value = ((opts.stringIndex / 5) - 0.5) * 0.36;
+        source.connect(stringGain);
+        stringGain.connect(panner);
+        panner.connect(bodyFilter);
+      } else {
+        source.connect(stringGain);
+        stringGain.connect(bodyFilter);
+      }
+
+      activeSources.add(source);
+      source.onended = () => activeSources.delete(source);
+      source.start(when);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function playChord(midis, mode = 'down', onString = null) {
+    stopScheduled();
+    if (!Array.isArray(midis)) return false;
+
+    const played = [];
+    for (let s = 0; s < midis.length; s++) {
+      if (midis[s] !== null && Number.isFinite(midis[s])) played.push({ s, midi: midis[s] });
+    }
+    if (!played.length) return false;
+
+    if (mode === 'up') played.reverse();
+    const stepMs = mode === 'arpeggio' ? 165 : mode === 'up' ? 24 : 30;
+    const baseGain = mode === 'arpeggio' ? 0.65 : 0.42;
+
+    played.forEach(({ s, midi }, i) => {
+      const delayMs = i * stepMs + (mode === 'arpeggio' ? 0 : Math.random() * 4);
+      const timer = setTimeout(() => {
+        activeTimers.delete(timer);
+        if (typeof onString === 'function') onString(s, midi);
+      }, delayMs);
+      activeTimers.add(timer);
+      pluckMidi(midi, {
+        delaySec: delayMs / 1000,
+        gain: baseGain * (mode === 'down' ? 1.0 - i * 0.04 : 0.92),
+        stringIndex: s
+      });
+    });
+
+    return true;
+  }
+
+  function isPlaying() {
+    return activeTimers.size > 0;
+  }
+
+  function suspend() {
+    stopScheduled();
+    if (ctx && ctx.state === 'running') {
+      ctx.suspend().catch(() => {});
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') suspend();
+    });
+  }
+
+  return {
+    setVolume,
+    getVolume,
+    pluckMidi,
+    playChord,
+    stopAll,
+    suspend,
+    isPlaying
+  };
+})();
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const STORAGE_KEY = 'chord-guitar.state.v1';
+  const LANG_KEY = 'chord-guitar.language';
+
+  const DEFAULT_STATE = {
+    schemaVersion: 1,
+    root: 0,           // C
+    quality: 'maj',    // Major
+    pos: 0,            // First (Open C)
+    leftHanded: false,
+    dotMode: 'fingers', // 'fingers' | 'intervals' | 'notes'
+    accidental: 'auto', // 'auto' | 'sharp' | 'flat'
+    volume: 80,
+    saved: [
+      { root: 0, quality: 'maj', pos: 0 },
+      { root: 7, quality: 'maj', pos: 0 },
+      { root: 9, quality: 'm', pos: 0 },
+      { root: 5, quality: 'maj', pos: 0 }
+    ]
+  };
+
+  function safeLoadState() {
+    try {
+      const raw = localStorage.getItem('archive:chord-guitar:v001:' + STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_STATE, saved: DEFAULT_STATE.saved.map(x => ({ ...x })) };
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_STATE, saved: DEFAULT_STATE.saved.map(x => ({ ...x })) };
+      const root = Number.isInteger(parsed.root) && parsed.root >= 0 && parsed.root <= 11 ? parsed.root : 0;
+      const quality = ChordEngine.QUALITIES.some(q => q.id === parsed.quality) ? parsed.quality : 'maj';
+      const pos = Number.isInteger(parsed.pos) && parsed.pos >= 0 ? parsed.pos : 0;
+      const leftHanded = Boolean(parsed.leftHanded);
+      const dotMode = ['fingers', 'intervals', 'notes'].includes(parsed.dotMode) ? parsed.dotMode : 'fingers';
+      const accidental = ['auto', 'sharp', 'flat'].includes(parsed.accidental) ? parsed.accidental : 'auto';
+      const volume = Number.isFinite(Number(parsed.volume)) ? Math.max(0, Math.min(100, Number(parsed.volume))) : 80;
+      const saved = Array.isArray(parsed.saved)
+        ? parsed.saved
+            .filter(item => item && Number.isInteger(item.root) && item.root >= 0 && item.root <= 11 &&
+              ChordEngine.QUALITIES.some(q => q.id === item.quality))
+            .slice(0, 48)
+            .map(item => ({
+              root: item.root,
+              quality: item.quality,
+              pos: Number.isInteger(item.pos) && item.pos >= 0 ? item.pos : 0
+            }))
+        : DEFAULT_STATE.saved.map(x => ({ ...x }));
+      return { schemaVersion: 1, root, quality, pos, leftHanded, dotMode, accidental, volume, saved };
+    } catch {
+      return { ...DEFAULT_STATE, saved: DEFAULT_STATE.saved.map(x => ({ ...x })) };
+    }
+  }
+
+  function safeSaveState() {
+    try {
+      localStorage.setItem('archive:chord-guitar:v001:' + STORAGE_KEY, JSON.stringify(state));
+    } catch { /* Private mode or quota full — continue in memory. */ }
+  }
+
+  let state = safeLoadState();
+  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { langChoice ||= matchLanguage(localStorage.getItem('archive:chord-guitar:v001:' + LANG_KEY)); } catch {}
+
+  let lastRemoved = null;
+  let toastTimer = 0;
+  let pluckedTimer = 0;
+  let activeStringHighlight = null;
+
+  function applyHashParams() {
+    if (!location.hash || location.hash.length < 2) return;
+    try {
+      const p = new URLSearchParams(location.hash.slice(1));
+      const rootParam = p.get('root');
+      if (rootParam !== null) {
+        const idx = parseRootParam(rootParam);
+        if (idx !== null) state.root = idx;
+      }
+      const qParam = p.get('q') || p.get('quality');
+      if (qParam && ChordEngine.QUALITIES.some(q => q.id === qParam)) {
+        state.quality = qParam;
+      }
+      const posParam = p.get('pos');
+      if (posParam !== null && /^\d+$/.test(posParam)) {
+        state.pos = Number(posParam);
+      }
+      if (p.has('lh')) {
+        state.leftHanded = p.get('lh') === '1' || p.get('lh') === 'true';
+      }
+    } catch { /* Ignore malformed hashes safely. */ }
+  }
+
+  function parseRootParam(raw) {
+    const clean = String(raw || '').trim();
+    if (/^\d+$/.test(clean)) {
+      const n = Number(clean);
+      return n >= 0 && n <= 11 ? n : null;
+    }
+    const map = {
+      c: 0, 'c#': 1, db: 1, d: 2, 'd#': 3, eb: 3, e: 4, f: 5,
+      'f#': 6, gb: 6, g: 7, 'g#': 8, ab: 8, a: 9, 'a#': 10, bb: 10, b: 11
+    };
+    const key = clean.toLowerCase();
+    return Object.hasOwn(map, key) ? map[key] : null;
+  }
+
+  function currentLang() {
+    return langChoice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function t(key) {
+    const lang = currentLang();
+    return messages[lang]?.[key] ?? messages.en[key] ?? key;
+  }
+
+  function qualityLabel(q) {
+    const lang = currentLang();
+    if (lang === 'zh-TW' || lang === 'zh-CN') return q.label['zh-TW'] || q.label.en;
+    return q.label.en;
+  }
+
+  function showToast(message, opts = {}) {
+    const toast = el('toast');
+    const text = el('toastText');
+    const undoBtn = el('toastUndo');
+    if (!toast || !text) return;
+    clearTimeout(toastTimer);
+    text.textContent = String(message ?? '');
+    if (undoBtn) {
+      undoBtn.hidden = !opts.onUndo;
+      undoBtn.onclick = opts.onUndo ? () => {
+        clearTimeout(toastTimer);
+        hideToast();
+        opts.onUndo();
+      } : null;
+    }
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(hideToast, opts.durationMs || (opts.onUndo ? 4200 : 1900));
+  }
+
+  function hideToast() {
+    const toast = el('toast');
+    if (!toast) return;
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }
+
+  function syncUrlHash() {
+    if (location.protocol === 'file:') return;
+    try {
+      const p = new URLSearchParams();
+      p.set('root', ChordEngine.noteName(state.root, state.accidental));
+      p.set('q', state.quality);
+      if (state.pos > 0) p.set('pos', String(state.pos));
+      if (state.leftHanded) p.set('lh', '1');
+      history.replaceState(null, '', '#' + p.toString());
+    } catch {}
+  }
+
+  function currentVoicings() {
+    const vs = ChordEngine.getVoicings(state.root, state.quality);
+    if (state.pos >= vs.length) state.pos = Math.max(0, vs.length - 1);
+    return vs;
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  }
+
+  function highlightStringTemporarily(stringIndex, midi) {
+    activeStringHighlight = stringIndex;
+    const svg = el('chordSvg');
+    if (svg) {
+      svg.querySelectorAll('.string-line').forEach(line => {
+        line.classList.toggle('active', Number(line.dataset.s) === stringIndex);
+      });
+      svg.querySelectorAll('.dot-circle').forEach(circle => {
+        circle.classList.toggle('active', Number(circle.dataset.s) === stringIndex);
+      });
+    }
+    if (midi !== null && Number.isFinite(midi)) {
+      const readout = el('pluckedReadout');
+      const vs = currentVoicings();
+      const v = vs[state.pos];
+      const iv = v ? v.intervals[stringIndex] : '';
+      if (readout) {
+        readout.textContent = `${ChordEngine.STRING_NAMES[stringIndex]} · ${ChordEngine.midiToNote(midi, state.accidental)}${iv ? ' (' + iv + ')' : ''}`;
+      }
+    }
+    clearTimeout(pluckedTimer);
+    pluckedTimer = setTimeout(() => {
+      activeStringHighlight = null;
+      const curSvg = el('chordSvg');
+      if (curSvg) {
+        curSvg.querySelectorAll('.active').forEach(n => n.classList.remove('active'));
+      }
+    }, 360);
+  }
+
+  function renderDiagram(voicing) {
+    const svg = el('chordSvg');
+    if (!svg || !voicing) return;
+    svg.replaceChildren();
+
+    const W = 260, H = 278;
+    const left = 46, right = 226;
+    const top = 56, fretCount = voicing.windowFrets;
+    const gridH = 178;
+    const fretStep = gridH / fretCount;
+    const colStep = (right - left) / 5;
+    const lh = state.leftHanded;
+
+    // Map musical string index (0 = low E .. 5 = high e) to horizontal SVG x
+    const xOf = s => lh ? (right - s * colStep) : (left + s * colStep);
+    const baseFret = voicing.baseFret;
+    const isNut = baseFret === 1;
+
+    // Title accessibility
+    const sym = ChordEngine.getChordSymbol(state.root, state.quality, state.accidental);
+    svg.setAttribute('aria-label', `${sym} ${voicing.form}-${t('formSuffix')} ${baseFret}${t('fretAbbr')}`);
+
+    // Top nut or position marker
+    if (isNut) {
+      svg.append(svgEl('rect', {
+        x: left - 1, y: top - 5, width: right - left + 2, height: 7, rx: 2, fill: '#26231f'
+      }));
+    } else {
+      svg.append(svgEl('line', {
+        x1: left, y1: top, x2: right, y2: top, stroke: '#8c8273', 'stroke-width': 1.8
+      }));
+      const fretLabel = svgEl('text', {
+        x: lh ? (right + 12) : (left - 12),
+        y: top + fretStep * 0.55,
+        'text-anchor': lh ? 'start' : 'end',
+        'dominant-baseline': 'middle',
+        fill: '#5f584e',
+        'font-size': '15',
+        'font-weight': '700',
+        'font-variant-numeric': 'tabular-nums'
+      });
+      fretLabel.textContent = baseFret + t('fretAbbr');
+      svg.append(fretLabel);
+    }
+
+    // Horizontal fret lines
+    for (let f = 1; f <= fretCount; f++) {
+      const y = top + f * fretStep;
+      svg.append(svgEl('line', {
+        x1: left, y1: y, x2: right, y2: y,
+        stroke: '#bfb6a6', 'stroke-width': 1.5
+      }));
+    }
+
+    // Vertical strings (wound strings slightly thicker visually)
+    for (let s = 0; s < 6; s++) {
+      const x = xOf(s);
+      const thickness = 2.6 - s * 0.25;
+      const line = svgEl('line', {
+        x1: x, y1: top, x2: x, y2: top + gridH,
+        stroke: '#564e44', 'stroke-width': thickness.toFixed(2),
+        class: 'string-line' + (activeStringHighlight === s ? ' active' : ''),
+        'data-s': s
+      });
+      svg.append(line);
+    }
+
+    // Subtle acoustic fret markers (3, 5, 7, 9, 12, 15) along side margin
+    const markerFrets = [3, 5, 7, 9, 12, 15];
+    for (let row = 0; row < fretCount; row++) {
+      const actualFret = baseFret + row;
+      if (!markerFrets.includes(actualFret)) continue;
+      const cy = top + (row + 0.5) * fretStep;
+      const mx = lh ? (left - 18) : (right + 18);
+      if (actualFret === 12) {
+        svg.append(svgEl('circle', { cx: mx, cy: cy - 4, r: 2.5, fill: '#c4bcae' }));
+        svg.append(svgEl('circle', { cx: mx, cy: cy + 4, r: 2.5, fill: '#c4bcae' }));
+      } else {
+        svg.append(svgEl('circle', { cx: mx, cy, r: 3, fill: '#c4bcae' }));
+      }
+    }
+
+    // Barre rounded bar (if applicable)
+    if (voicing.barre) {
+      const row = voicing.barre.fret - baseFret;
+      if (row >= 0 && row < fretCount) {
+        const x1 = xOf(voicing.barre.from);
+        const x2 = xOf(voicing.barre.to);
+        const bx = Math.min(x1, x2) - 12;
+        const bw = Math.abs(x2 - x1) + 24;
+        const cy = top + (row + 0.5) * fretStep;
+        svg.append(svgEl('rect', {
+          x: bx, y: cy - 11.5, width: bw, height: 23, rx: 11.5,
+          fill: '#2e5344', opacity: '0.94'
+        }));
+      }
+    }
+
+    // Open/Muted markers above nut + interactive hit zones for plucking individual strings
+    for (let s = 0; s < 6; s++) {
+      const f = voicing.frets[s];
+      const x = xOf(s);
+
+      if (f < 0) {
+        const ty = top - 23;
+        const g = svgEl('g', { stroke: '#8f8679', 'stroke-width': 2, 'stroke-linecap': 'round' });
+        g.append(svgEl('line', { x1: x - 5.5, y1: ty - 5.5, x2: x + 5.5, y2: ty + 5.5 }));
+        g.append(svgEl('line', { x1: x + 5.5, y1: ty - 5.5, x2: x - 5.5, y2: ty + 5.5 }));
+        svg.append(g);
+      } else if (f === 0) {
+        svg.append(svgEl('circle', {
+          cx: x, cy: top - 23, r: 6.5,
+          fill: voicing.isRoot[s] ? '#9c4a2d' : 'none',
+          stroke: voicing.isRoot[s] ? '#9c4a2d' : '#2e5344',
+          'stroke-width': 2.2
+        }));
+      }
+
+      // Fretted finger dots
+      if (f > 0) {
+        const row = f - baseFret;
+        if (row >= 0 && row < fretCount) {
+          const cy = top + (row + 0.5) * fretStep;
+          const isRoot = voicing.isRoot[s];
+          const dotColor = isRoot ? '#9c4a2d' : '#2e5344';
+          const circle = svgEl('circle', {
+            cx: x, cy, r: 12.5,
+            fill: dotColor,
+            stroke: '#fffdf8',
+            'stroke-width': isRoot ? 1.8 : 0.8,
+            class: 'dot-circle' + (activeStringHighlight === s ? ' active' : ''),
+            'data-s': s
+          });
+          svg.append(circle);
+
+          let label = '';
+          if (state.dotMode === 'fingers') {
+            label = voicing.fingers[s] > 0 ? String(voicing.fingers[s]) : '';
+          } else if (state.dotMode === 'intervals') {
+            label = voicing.intervals[s] || '';
+          } else {
+            label = ChordEngine.noteName(voicing.midis[s] % 12, state.accidental);
+          }
+
+          if (label) {
+            const txt = svgEl('text', {
+              x, y: cy + 0.5,
+              'text-anchor': 'middle',
+              'dominant-baseline': 'middle',
+              fill: '#fffdf8',
+              'font-size': label.length > 2 ? '9.5' : '12',
+              'font-weight': '700'
+            });
+            txt.textContent = label;
+            svg.append(txt);
+          }
+        }
+      }
+
+      // Bottom string name label (E A D G B e)
+      const sLabel = svgEl('text', {
+        x, y: H - 20,
+        'text-anchor': 'middle',
+        fill: f < 0 ? '#a1988a' : '#5f584e',
+        'font-size': '13',
+        'font-weight': '700'
+      });
+      sLabel.textContent = ChordEngine.STRING_NAMES[s];
+      svg.append(sLabel);
+
+      // Transparent clickable column to audition single string
+      if (voicing.midis[s] !== null) {
+        const hit = svgEl('rect', {
+          x: x - colStep / 2, y: top - 34, width: colStep, height: gridH + 54,
+          fill: 'transparent',
+          class: 'string-hit'
+        });
+        hit.setAttribute('aria-label', `${ChordEngine.STRING_NAMES[s]} ${ChordEngine.midiToNote(voicing.midis[s], state.accidental)}`);
+        hit.addEventListener('click', () => {
+          GuitarAudio.pluckMidi(voicing.midis[s], { gain: 0.72, stringIndex: s });
+          highlightStringTemporarily(s, voicing.midis[s]);
+        });
+        svg.append(hit);
+      }
+    }
+  }
+
+  function renderNeckMap(voicings) {
+    const svg = el('neckSvg');
+    if (!svg) return;
+    svg.replaceChildren();
+
+    const W = 760, H = 112;
+    const left = 28, right = 738;
+    const top = 22, bottom = 84;
+    const frets = 15;
+    const fretW = (right - left) / frets;
+    const rowH = (bottom - top) / 5;
+    const lh = state.leftHanded;
+
+    // Fret coordinate helper: fret 0 = nut edge, fret f = end of fret f
+    const xLine = f => lh ? (right - f * fretW) : (left + f * fretW);
+
+    // Subtle wooden neck background
+    svg.append(svgEl('rect', {
+      x: left, y: top, width: right - left, height: bottom - top,
+      rx: 4, fill: '#f3eee4', stroke: '#d6cebf', 'stroke-width': 1
+    }));
+
+    // Fret marker inlays
+    for (const mf of [3, 5, 7, 9, 12, 15]) {
+      const cx = (xLine(mf - 1) + xLine(mf)) / 2;
+      if (mf === 12) {
+        svg.append(svgEl('circle', { cx, cy: top + (bottom - top) * 0.34, r: 3.5, fill: '#d1c8b8' }));
+        svg.append(svgEl('circle', { cx, cy: top + (bottom - top) * 0.66, r: 3.5, fill: '#d1c8b8' }));
+      } else {
+        svg.append(svgEl('circle', { cx, cy: (top + bottom) / 2, r: 3.5, fill: '#d1c8b8' }));
+      }
+      const num = svgEl('text', {
+        x: cx, y: H - 10,
+        'text-anchor': 'middle',
+        fill: '#756c60',
+        'font-size': '11',
+        'font-weight': '600',
+        'font-variant-numeric': 'tabular-nums'
+      });
+      num.textContent = String(mf);
+      svg.append(num);
+    }
+
+    // Fret lines + nut
+    for (let f = 0; f <= frets; f++) {
+      const x = xLine(f);
+      svg.append(svgEl('line', {
+        x1: x, y1: top, x2: x, y2: bottom,
+        stroke: f === 0 ? '#26231f' : '#c6beae',
+        'stroke-width': f === 0 ? 4 : 1.2
+      }));
+    }
+
+    // 6 strings (high e at top visually like horizontal tab)
+    for (let s = 0; s < 6; s++) {
+      const y = top + (5 - s) * rowH;
+      svg.append(svgEl('line', {
+        x1: left, y1: y, x2: right, y2: y,
+        stroke: '#8b8173', 'stroke-width': (0.9 + (5 - s) * 0.16).toFixed(2)
+      }));
+    }
+
+    // Draw inactive CAGED boxes first, then active box on top
+    voicings.forEach((v, idx) => {
+      if (idx === state.pos) return;
+      drawNeckBox(svg, v, idx, false, xLine, top, bottom, fretW);
+    });
+    if (voicings[state.pos]) {
+      drawNeckBox(svg, voicings[state.pos], state.pos, true, xLine, top, bottom, fretW);
+    }
+  }
+
+  function drawNeckBox(svg, v, idx, isActive, xLine, top, bottom, fretW) {
+    const startF = Math.max(0, v.minFret - (v.isOpen ? 1 : 1));
+    const endF = Math.min(15, v.maxFret);
+    const x1 = xLine(startF);
+    const x2 = xLine(endF);
+    const bx = Math.min(x1, x2) + 1;
+    const bw = Math.max(fretW * 0.75, Math.abs(x2 - x1) - 2);
+    const g = svgEl('g', { class: 'neck-box' });
+    g.append(svgEl('rect', {
+      x: bx, y: top - 2, width: bw, height: bottom - top + 4, rx: 5,
+      fill: isActive ? '#2e534433' : '#9c4a2d12',
+      stroke: isActive ? '#2e5344' : '#9c4a2d',
+      'stroke-width': isActive ? 2.2 : 1.1,
+      'stroke-opacity': isActive ? 1 : 0.45
+    }));
+    const badge = svgEl('text', {
+      x: bx + bw / 2, y: top - 8,
+      'text-anchor': 'middle',
+      fill: isActive ? '#2e5344' : '#756c60',
+      'font-size': isActive ? '11.5' : '10.5',
+      'font-weight': '700'
+    });
+    badge.textContent = v.form;
+    g.append(badge);
+
+    if (isActive) {
+      const rowH = (bottom - top) / 5;
+      for (let s = 0; s < 6; s++) {
+        const f = v.frets[s];
+        if (f < 0) continue;
+        const cx = f === 0 ? xLine(0) : (xLine(f - 1) + xLine(f)) / 2;
+        const cy = top + (5 - s) * rowH;
+        g.append(svgEl('circle', {
+          cx, cy, r: f === 0 ? 4 : 4.8,
+          fill: v.isRoot[s] ? '#9c4a2d' : '#2e5344',
+          stroke: '#fffdf8', 'stroke-width': 1
+        }));
+      }
+    }
+
+    g.addEventListener('click', () => {
+      state.pos = idx;
+      safeSaveState();
+      render();
+    });
+    svg.append(g);
+  }
+
+  function renderSelectors() {
+    const rootGrid = el('rootGrid');
+    if (rootGrid) {
+      rootGrid.replaceChildren();
+      for (let r = 0; r < 12; r++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'root-btn';
+        btn.textContent = ChordEngine.noteName(r, state.accidental);
+        btn.setAttribute('aria-pressed', String(state.root === r));
+        btn.onclick = () => {
+          state.root = r;
+          state.pos = 0;
+          safeSaveState();
+          render();
+        };
+        rootGrid.append(btn);
+      }
+    }
+
+    const qualityGrid = el('qualityGrid');
+    if (qualityGrid) {
+      qualityGrid.replaceChildren();
+      for (const q of ChordEngine.QUALITIES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quality-btn';
+        btn.textContent = q.symbol || 'Maj';
+        btn.title = qualityLabel(q);
+        btn.setAttribute('aria-pressed', String(state.quality === q.id));
+        btn.onclick = () => {
+          state.quality = q.id;
+          state.pos = 0;
+          safeSaveState();
+          render();
+        };
+        qualityGrid.append(btn);
+      }
+    }
+  }
+
+  function renderPositions(voicings) {
+    const bar = el('posPills');
+    if (!bar) return;
+    bar.replaceChildren();
+    voicings.forEach((v, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pos-pill';
+      const label = v.isOpen
+        ? `${t('openPos')} · ${v.form}`
+        : `${v.form} · ${v.baseFret}${t('fretAbbr')}`;
+      btn.textContent = label;
+      btn.setAttribute('aria-pressed', String(idx === state.pos));
+      btn.onclick = () => {
+        state.pos = idx;
+        safeSaveState();
+        render();
+      };
+      bar.append(btn);
+    });
+    const prevBtn = el('prevPos');
+    const nextBtn = el('nextPos');
+    if (prevBtn) prevBtn.disabled = voicings.length <= 1;
+    if (nextBtn) nextBtn.disabled = voicings.length <= 1;
+  }
+
+  function isCurrentSaved() {
+    return state.saved.some(item =>
+      item.root === state.root && item.quality === state.quality && item.pos === state.pos
+    );
+  }
+
+  function renderSaved() {
+    const list = el('savedList');
+    const empty = el('savedEmpty');
+    if (!list || !empty) return;
+    list.replaceChildren();
+    empty.hidden = state.saved.length > 0;
+    state.saved.forEach((item, idx) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'saved-chip';
+      const sym = ChordEngine.getChordSymbol(item.root, item.quality, state.accidental);
+      const vs = ChordEngine.getVoicings(item.root, item.quality);
+      const v = vs[Math.min(item.pos, vs.length - 1)];
+      chip.textContent = sym + ' ';
+      if (v) {
+        const meta = document.createElement('small');
+        meta.textContent = v.isOpen ? t('openPos') : `${v.form} ${v.baseFret}${t('fretAbbr')}`;
+        chip.append(meta);
+      }
+      chip.setAttribute('aria-label', `${sym} ${v ? (v.isOpen ? t('openPos') : v.baseFret + t('fretAbbr')) : ''}`);
+      chip.onclick = () => {
+        state.root = item.root;
+        state.quality = item.quality;
+        state.pos = item.pos;
+        safeSaveState();
+        render();
+      };
+      // Right-click or Shift+Click not required; clicking star unpins with Undo toast!
+      chip.dataset.idx = String(idx);
+      list.append(chip);
+    });
+  }
+
+  function translateUI() {
+    const code = currentLang();
+    const dict = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = dict.appTitle || 'Guitar Chords';
+
+    const langSelect = el('language');
+    if (langSelect && langSelect.options.length > 0) {
+      langSelect.options[0].textContent = dict.auto;
+      langSelect.value = langChoice || 'auto';
+    }
+    for (const id of ['language', 'help', 'close', 'prevPos', 'nextPos']) {
+      const node = el(id);
+      if (node && dict[id]) node.setAttribute('aria-label', dict[id]);
+    }
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const k = node.dataset.text;
+      if (dict[k]) node.textContent = dict[k];
+    }
+
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : 'v001';
+      const params = new URLSearchParams({ app: 'chord-guitar', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+  }
+
+  function render() {
+    translateUI();
+    const q = ChordEngine.getQuality(state.quality);
+    const voicings = currentVoicings();
+    const active = voicings[state.pos];
+    const sym = ChordEngine.getChordSymbol(state.root, state.quality, state.accidental);
+
+    if (el('chordSymbol')) el('chordSymbol').textContent = sym;
+    if (el('chordQuality')) el('chordQuality').textContent = qualityLabel(q);
+    if (el('chordNotes')) el('chordNotes').textContent = ChordEngine.getChordNotes(state.root, state.quality, state.accidental).join(' · ');
+    if (el('chordFormula')) el('chordFormula').textContent = q.formula;
+    if (el('posSummary') && active) {
+      const posTxt = active.isOpen
+        ? `${t('openPos')} · ${active.form}-${t('formSuffix')}`
+        : `${active.form}-${t('formSuffix')} · ${active.baseFret}${t('fretAbbr')}`;
+      el('posSummary').textContent = `${state.pos + 1}/${voicings.length} · ${posTxt}`;
+    }
+
+    // Left-handed toggle
+    const leftBtn = el('leftToggle');
+    if (leftBtn) leftBtn.setAttribute('aria-pressed', String(state.leftHanded));
+
+    // Dot mode buttons
+    document.querySelectorAll('[data-dot-mode]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.dotMode === state.dotMode));
+    });
+
+    // Save star state
+    const saveBtn = el('saveChord');
+    if (saveBtn) {
+      const saved = isCurrentSaved();
+      saveBtn.setAttribute('aria-pressed', String(saved));
+      saveBtn.setAttribute('aria-label', saved ? t('saved') : t('save'));
+    }
+
+    // Share aria label
+    const shareBtn = el('shareChord');
+    if (shareBtn) shareBtn.setAttribute('aria-label', t('share'));
+
+    // Preferences sync
+    if (el('accidental')) el('accidental').value = state.accidental;
+    if (el('volume')) el('volume').value = String(state.volume);
+    if (el('volumeValue')) el('volumeValue').textContent = `${state.volume}%`;
+    GuitarAudio.setVolume(state.volume / 100);
+
+    renderPositions(voicings);
+    renderDiagram(active);
+    renderNeckMap(voicings);
+    renderSelectors();
+    renderSaved();
+    syncUrlHash();
+  }
+
+  function buildSharePayload() {
+    const q = ChordEngine.getQuality(state.quality);
+    const voicings = currentVoicings();
+    const active = voicings[state.pos];
+    const sym = ChordEngine.getChordSymbol(state.root, state.quality, state.accidental);
+    const posDesc = active
+      ? (active.isOpen ? `${t('openPos')} ${active.form}` : `${active.form} ${active.baseFret}${t('fretAbbr')}`)
+      : '';
+    const lhDesc = state.leftHanded ? ` · ${t('leftHanded')}` : '';
+    const base = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/chord-guitar/'
+      : location.origin + location.pathname;
+    const params = new URLSearchParams({
+      root: ChordEngine.noteName(state.root, state.accidental),
+      q: state.quality
+    });
+    if (state.pos > 0) params.set('pos', String(state.pos));
+    if (state.leftHanded) params.set('lh', '1');
+    const url = `${base}#${params.toString()}`;
+    const text = `${sym} (${qualityLabel(q)}) · ${posDesc}${lhDesc}\n${url}`;
+    return { title: `${sym} — ${t('appTitle')}`, text, url };
+  }
+
+  async function handleShare() {
+    const payload = buildSharePayload();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: payload.title, text: payload.text });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(payload.text);
+      showToast(t('copiedShare'));
+    } catch {
+      // Safe fallback when clipboard API is blocked
+      const area = document.createElement('textarea');
+      area.value = payload.text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      try { document.execCommand('copy'); } catch {}
+      area.remove();
+      showToast(t('copiedShare'));
+    }
+  }
+
+  function toggleSaveChord() {
+    const idx = state.saved.findIndex(item =>
+      item.root === state.root && item.quality === state.quality && item.pos === state.pos
+    );
+    if (idx >= 0) {
+      lastRemoved = { item: state.saved[idx], idx };
+      state.saved.splice(idx, 1);
+      safeSaveState();
+      render();
+      showToast(t('removedSaved'), {
+        durationMs: 4200,
+        onUndo: () => {
+          if (!lastRemoved) return;
+          state.saved.splice(Math.min(lastRemoved.idx, state.saved.length), 0, lastRemoved.item);
+          lastRemoved = null;
+          safeSaveState();
+          render();
+        }
+      });
+    } else {
+      state.saved.unshift({ root: state.root, quality: state.quality, pos: state.pos });
+      if (state.saved.length > 48) state.saved.pop();
+      safeSaveState();
+      render();
+      showToast(t('savedNotice'));
+    }
+  }
+
+  function playCurrent(mode) {
+    const vs = currentVoicings();
+    const v = vs[state.pos];
+    if (!v) return;
+    GuitarAudio.playChord(v.midis, mode, (s, midi) => {
+      if (mode === 'arpeggio') highlightStringTemporarily(s, midi);
+    });
+    if (mode !== 'arpeggio') {
+      const readout = el('pluckedReadout');
+      if (readout) {
+        readout.textContent = v.midis
+          .map((m, s) => (m === null ? '×' : ChordEngine.noteName(m % 12, state.accidental)))
+          .join(' ');
+      }
+    }
+  }
+
+  function exportJsonBackup() {
+    try {
+      const payload = {
+        app: 'chord-guitar',
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.setAttribute('href', url);
+      a.download = 'chord-guitar-backup.json';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(t('backupExported'));
+    } catch {
+      showToast(t('backupInvalid'));
+    }
+  }
+
+  function importJsonBackup(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const data = parsed?.data || parsed;
+        if (!data || !Array.isArray(data.saved)) throw Error('bad');
+        const cleaned = data.saved
+          .filter(x => x && Number.isInteger(x.root) && x.root >= 0 && x.root <= 11 &&
+            ChordEngine.QUALITIES.some(q => q.id === x.quality))
+          .slice(0, 48)
+          .map(x => ({
+            root: x.root,
+            quality: x.quality,
+            pos: Number.isInteger(x.pos) && x.pos >= 0 ? x.pos : 0
+          }));
+        state.saved = cleaned;
+        if (['auto', 'sharp', 'flat'].includes(data.accidental)) state.accidental = data.accidental;
+        if (typeof data.leftHanded === 'boolean') state.leftHanded = data.leftHanded;
+        if (Number.isFinite(Number(data.volume))) state.volume = Math.max(0, Math.min(100, Number(data.volume)));
+        safeSaveState();
+        render();
+        showToast(t('backupImported'));
+      } catch {
+        showToast(t('backupInvalid'));
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // Wire controls
+  const langSelect = el('language');
+  if (langSelect) {
+    langSelect.add(new Option('', 'auto'));
+    for (const [code, text] of Object.entries(messages)) {
+      langSelect.add(new Option(text.name, code));
+    }
+    langSelect.onchange = () => {
+      langChoice = matchLanguage(langSelect.value);
+      try {
+        if (langChoice) localStorage.setItem('archive:chord-guitar:v001:' + LANG_KEY, langChoice);
+        else localStorage.removeItem('archive:chord-guitar:v001:' + LANG_KEY);
+      } catch {}
+      if (location.protocol !== 'file:') {
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+      }
+      render();
+    };
+  }
+
+  window.addEventListener('languagechange', () => {
+    if (!langChoice) render();
+  });
+
+  if (el('version')) el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v001';
+
+  const dialog = el('helpDialog');
+  el('help').onclick = () => dialog?.showModal();
+  el('prevPos').onclick = () => {
+    const vs = currentVoicings();
+    if (!vs.length) return;
+    state.pos = (state.pos - 1 + vs.length) % vs.length;
+    safeSaveState();
+    render();
+  };
+  el('nextPos').onclick = () => {
+    const vs = currentVoicings();
+    if (!vs.length) return;
+    state.pos = (state.pos + 1) % vs.length;
+    safeSaveState();
+    render();
+  };
+
+  el('strumDown').onclick = () => playCurrent('down');
+  el('strumUp').onclick = () => playCurrent('up');
+  el('arpeggio').onclick = () => playCurrent('arpeggio');
+  el('leftToggle').onclick = () => {
+    state.leftHanded = !state.leftHanded;
+    safeSaveState();
+    render();
+  };
+  el('saveChord').onclick = toggleSaveChord;
+  el('shareChord').onclick = handleShare;
+
+  for (const id of ['modeFingers', 'modeIntervals', 'modeNotes']) {
+    const btn = el(id);
+    if (!btn) continue;
+    btn.onclick = () => {
+      state.dotMode = btn.dataset.dotMode;
+      safeSaveState();
+      render();
+    };
+  }
+
+  el('accidental').onchange = e => {
+    state.accidental = e.target.value;
+    safeSaveState();
+    render();
+  };
+  el('volume').oninput = e => {
+    state.volume = Number(e.target.value);
+    if (el('volumeValue')) el('volumeValue').textContent = `${state.volume}%`;
+    GuitarAudio.setVolume(state.volume / 100);
+    safeSaveState();
+  };
+
+  el('exportBackup').onclick = exportJsonBackup;
+  el('importBackup').onclick = () => el('importFile')?.click();
+  el('importFile').onchange = e => {
+    const f = e.target.files?.[0];
+    if (f) importJsonBackup(f);
+    e.target.value = '';
+  };
+
+  // Safe desktop shortcuts (never hijack Ctrl/Cmd+S or input typing)
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.key === '?' && dialog && !dialog.open) {
+      e.preventDefault();
+      dialog.showModal();
+      return;
+    }
+    if (dialog?.open) return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      playCurrent('down');
+    } else if (e.key === 'u' || e.key === 'U') {
+      playCurrent('up');
+    } else if (e.key === 'a' || e.key === 'A') {
+      playCurrent('arpeggio');
+    } else if (e.key === 'l' || e.key === 'L') {
+      state.leftHanded = !state.leftHanded;
+      safeSaveState();
+      render();
+    } else if (e.key === 'ArrowLeft') {
+      const vs = currentVoicings();
+      if (vs.length > 1) {
+        state.pos = (state.pos - 1 + vs.length) % vs.length;
+        safeSaveState();
+        render();
+      }
+    } else if (e.key === 'ArrowRight') {
+      const vs = currentVoicings();
+      if (vs.length > 1) {
+        state.pos = (state.pos + 1) % vs.length;
+        safeSaveState();
+        render();
+      }
+    } else if (/^[1-6]$/.test(e.key)) {
+      const sIdx = Number(e.key) - 1;
+      const vs = currentVoicings();
+      const v = vs[state.pos];
+      if (v && v.midis[sIdx] !== null) {
+        GuitarAudio.pluckMidi(v.midis[sIdx], { gain: 0.72, stringIndex: sIdx });
+        highlightStringTemporarily(sIdx, v.midis[sIdx]);
+      }
+    }
+  });
+
+  // Global error escape hatch (never leave user on a silent broken screen)
+  window.addEventListener('error', () => {
+    showToast(t('errorRecover'), {
+      durationMs: 6000,
+      onUndo: () => {
+        state = { ...DEFAULT_STATE, saved: DEFAULT_STATE.saved.map(x => ({ ...x })) };
+        render();
+      }
+    });
+  });
+  window.addEventListener('unhandledrejection', () => {
+    showToast(t('errorRecover'), { durationMs: 5000 });
+  });
+
+  applyHashParams();
+  render();
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'chord-guitar-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
