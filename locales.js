@@ -78,7 +78,8 @@ const messages = {
     "guideAudio": "Sound notice: Audio uses built-in Web Audio guitar synthesis (zero downloads). On iPhone/iPad, turn off the silent switch and tap Strum once to unlock sound.",
     "guideTitle": "How to use",
     "errorRecover": "Something went wrong. Tap reload to recover.",
-    "reloadBtn": "Reload"
+    "reloadBtn": "Reload",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -157,7 +158,8 @@ const messages = {
     "guideAudio": "聲音提醒：試聽採用內建 Web Audio 物理撥弦合成（零音檔下載）。使用 iPhone／iPad 時請確認未開靜音側鍵，並先輕觸「掃弦」啟用音訊。",
     "guideTitle": "使用方式",
     "errorRecover": "發生未預期錯誤，請點重新載入恢復。",
-    "reloadBtn": "重新載入"
+    "reloadBtn": "重新載入",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -236,7 +238,8 @@ const messages = {
     "guideAudio": "声音提示：内置 Web Audio 拨弦合成。iPhone/iPad 请关闭静音键并轻点扫弦。",
     "guideTitle": "使用方式",
     "errorRecover": "发生错误，请点击重新加载。",
-    "reloadBtn": "重新加载"
+    "reloadBtn": "重新加载",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -315,7 +318,8 @@ const messages = {
     "guideAudio": "内蔵 Web Audio 合成音を使用。iPhone/iPad は消音モードを解除してタップしてください。",
     "guideTitle": "使い方",
     "errorRecover": "エラーが発生しました。再読み込みしてください。",
-    "reloadBtn": "再読み込み"
+    "reloadBtn": "再読み込み",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -394,7 +398,8 @@ const messages = {
     "guideAudio": "내장 Web Audio 합성을 사용합니다. iOS에서는 무음 모드를 해제하세요.",
     "guideTitle": "사용법",
     "errorRecover": "오류가 발생했습니다. 새로고침해 주세요.",
-    "reloadBtn": "새로고침"
+    "reloadBtn": "새로고침",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -473,7 +478,8 @@ const messages = {
     "guideAudio": "Síntesis Web Audio integrada. En iOS desactiva el silencio.",
     "guideTitle": "Cómo usar",
     "errorRecover": "Ocurrió un error. Pulsa recargar.",
-    "reloadBtn": "Recargar"
+    "reloadBtn": "Recargar",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -552,7 +558,8 @@ const messages = {
     "guideAudio": "Síntese Web Audio integrada. No iOS desligue o modo silencioso.",
     "guideTitle": "Como usar",
     "errorRecover": "Ocorreu um erro. Recarregue a página.",
-    "reloadBtn": "Recarregar"
+    "reloadBtn": "Recarregar",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -631,7 +638,8 @@ const messages = {
     "guideAudio": "Synthèse Web Audio intégrée. Désactivez le silence sur iOS.",
     "guideTitle": "Mode d’emploi",
     "errorRecover": "Une erreur est survenue. Rechargez la page.",
-    "reloadBtn": "Recharger"
+    "reloadBtn": "Recharger",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -710,7 +718,8 @@ const messages = {
     "guideAudio": "Interne Web-Audio-Synthese. Auf iOS Stummschalter prüfen.",
     "guideTitle": "Anleitung",
     "errorRecover": "Fehler aufgetreten. Bitte neu laden.",
-    "reloadBtn": "Neu laden"
+    "reloadBtn": "Neu laden",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -789,7 +798,8 @@ const messages = {
     "guideAudio": "Sintesi Web Audio integrata. Su iOS togli il silenzioso.",
     "guideTitle": "Guida",
     "errorRecover": "Errore imprevisto. Ricarica la pagina.",
-    "reloadBtn": "Ricarica"
+    "reloadBtn": "Ricarica",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -868,7 +878,8 @@ const messages = {
     "guideAudio": "Встроенный синтез Web Audio. На iOS отключите беззвучный режим.",
     "guideTitle": "Как пользоваться",
     "errorRecover": "Произошла ошибка. Обновите страницу.",
-    "reloadBtn": "Обновить"
+    "reloadBtn": "Обновить",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -947,7 +958,8 @@ const messages = {
     "guideAudio": "Yerleşik Web Audio sentezi. iOS’ta sessiz anahtarı kontrol edin.",
     "guideTitle": "Kullanım",
     "errorRecover": "Hata oluştu. Yenileyin.",
-    "reloadBtn": "Yenile"
+    "reloadBtn": "Yenile",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1026,7 +1038,8 @@ const messages = {
     "guideAudio": "توليد Web Audio مدمج. عطّل الصامت في iOS.",
     "guideTitle": "طريقة الاستخدام",
     "errorRecover": "حدث خطأ. أعد التحميل.",
-    "reloadBtn": "إعادة تحميل"
+    "reloadBtn": "إعادة تحميل",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1105,7 +1118,8 @@ const messages = {
     "guideAudio": "बिल्ट-इन Web Audio सिंथेसिस। iOS पर साइलेंट स्विच जाँचें।",
     "guideTitle": "उपयोग विधि",
     "errorRecover": "त्रुटि हुई। रीलोड करें।",
-    "reloadBtn": "रीलोड"
+    "reloadBtn": "रीलोड",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1184,7 +1198,8 @@ const messages = {
     "guideAudio": "বিল্ট-ইন Web Audio সাউন্ড। iOS-এ সাইলেন্ট সুইচ দেখুন।",
     "guideTitle": "ব্যবহারবিধি",
     "errorRecover": "ত্রুটি হয়েছে। রিলোড করুন।",
-    "reloadBtn": "রিলোড"
+    "reloadBtn": "রিলোড",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1263,7 +1278,8 @@ const messages = {
     "guideAudio": "Sintesis Web Audio bawaan. Matikan mode senyap di iOS.",
     "guideTitle": "Cara pakai",
     "errorRecover": "Terjadi kesalahan. Muat ulang.",
-    "reloadBtn": "Muat ulang"
+    "reloadBtn": "Muat ulang",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1342,7 +1358,8 @@ const messages = {
     "guideAudio": "Tổng hợp Web Audio tích hợp. Tắt im lặng trên iOS.",
     "guideTitle": "Cách dùng",
     "errorRecover": "Đã xảy ra lỗi. Hãy tải lại.",
-    "reloadBtn": "Tải lại"
+    "reloadBtn": "Tải lại",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1421,7 +1438,8 @@ const messages = {
     "guideAudio": "เสียงสังเคราะห์ Web Audio ในตัว ปิดโหมดเงียบบน iOS",
     "guideTitle": "วิธีใช้",
     "errorRecover": "เกิดข้อผิดพลาด กรุณาโหลดใหม่",
-    "reloadBtn": "โหลดใหม่"
+    "reloadBtn": "โหลดใหม่",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
